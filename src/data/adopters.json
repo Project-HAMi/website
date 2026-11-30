@@ -459,5 +459,11 @@
     "nameZh": "宁波银行",
     "logo": "/img/adopters/bank-of-ningbo.png",
     "website": "https://www.nbcb.com.cn/"
+  },
+  {
+    "name": "Todea",
+    "nameZh": "Todea",
+    "logo": "/img/adopters/todea.png",
+    "website": "https://todea.co.kr"
   }
 ]
