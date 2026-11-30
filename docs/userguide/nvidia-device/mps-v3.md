@@ -6,7 +6,7 @@ sidebar_label: MPS v3
 
 The `mps-v3` backend uses the NVIDIA Container Toolkit CDI hook to apply each container's GPU memory limit to its cgroup. CUDA processes connect to their assigned MPS namespace for compute sharing. This backend uses the existing HAMi GPU, memory, and core resources.
 
-MPS v3 is available on the HAMi `master` branch and is pending a tagged release.
+MPS v3 is on the HAMi `master` branch. It is not included in the v2.11.0 release.
 
 ## NVIDIA device plugin compatibility
 
@@ -16,19 +16,18 @@ The upstream NVIDIA device plugin's experimental `sharing.mps` uses Legacy MPS t
 
 ## Prepare the node
 
-- Use cgroup v2, NVIDIA driver **r620**, and NVIDIA Container Toolkit **1.20.1 or later** with the `apply-cuda-memory-limits` hook enabled. Use application images with a CUDA runtime compatible with the installed driver.
+- Use NVIDIA driver **r620** and NVIDIA Container Toolkit **1.20.1 or later** with the `apply-cuda-memory-limits` hook enabled. Use application images with a CUDA runtime compatible with the installed driver.
 - Use a CDI-capable container runtime.
 - Make the driver-matched `nvidia-cuda-mps-control` and driver libraries available to the device plugin. Set `devicePlugin.mpsV3.binary` to the path visible inside the device plugin container.
 - **620.70.06** is the verified CLI baseline for static SM partitions. If the plugin reports an unexpected SM partition inventory format, check the driver and control utility versions.
 
 ```bash
-stat -fc %T /sys/fs/cgroup
 nvidia-smi --query-gpu=uuid,driver_version,mig.mode.current,mig.mode.pending --format=csv
 ```
 
 ## Run the MPS daemon on the host
 
-Start a dedicated daemon on each MPS v3 node before enabling the device plugin. This example systemd unit uses the host binary path. Set the daemon’s `CUDA_MPS_PIPE_DIRECTORY` to exactly `<root>/pipe`, where `<root>` is the value of `devicePlugin.mpsV3.root`. Use an absolute root path of at most 34 bytes so the full namespace socket path fits.
+Start a dedicated daemon on each MPS v3 node before enabling the device plugin. This example systemd unit uses the host binary path. Set the daemon `CUDA_MPS_PIPE_DIRECTORY` to exactly `<root>/pipe`. `<root>` is `devicePlugin.mpsV3.root`. The chart default is `/var/run/hami/mps-v3`. Use an absolute path of at most 33 bytes. A longer root makes the namespace socket path exceed the platform limit, and the plugin rejects it.
 
 Save the following as `/etc/nvidia-mps/hami-mps-v3.toml`. This disables automatic UID server creation on the daemon’s main socket. HAMi routes workloads through their dedicated namespace sockets. [NVIDIA v3 configuration file](https://docs.nvidia.com/deploy/mps/620/mpsv3-configuration-file.html)
 
@@ -48,7 +47,6 @@ Description=HAMi NVIDIA MPS v3 daemon
 Type=simple
 Environment=CUDA_MPS_PIPE_DIRECTORY=/var/run/hami/mps-v3/pipe
 Environment=CUDA_MPS_LOG_DIRECTORY=/var/run/hami/mps-v3/log
-ExecStartPre=/usr/bin/test -f /sys/fs/cgroup/cgroup.controllers
 ExecStartPre=/usr/bin/mkdir -p /var/run/hami/mps-v3/pipe /var/run/hami/mps-v3/log
 ExecStart=/usr/bin/nvidia-cuda-mps-control -p 3 -f -m -a /etc/nvidia-mps/hami-mps-v3.toml
 
@@ -69,14 +67,14 @@ The device plugin connects to the running daemon. Drain MPS workloads before sto
 
 ## Configure a node
 
-Select the node and choose its compute strategy in the Helm overrides. This example enables `server-timeslice` on one node.
+Select the node and choose its compute strategy in the Helm overrides. This example enables `server-timeslice` on one node. `devicePlugin.mpsV3.binary` defaults to `nvidia-cuda-mps-control`. Set an absolute path when that command is not on the device plugin container `PATH`.
 
 ```yaml
 devicePlugin:
   deviceListStrategy: cdi-cri
   mpsV3:
     enabled: true
-    binary: /usrbin/nvidia-cuda-mps-control
+    binary: nvidia-cuda-mps-control
   nodeConfiguration:
     config: |
       {
@@ -96,11 +94,11 @@ devicePlugin:
       }
 ```
 
-To select the default `namespace-cap` strategy, omit the `mpsv3` object or use `{"computeMode":"namespace-cap"}`. Each selected `mpsv3` object replaces the previous one. Enable `mpsV3.enabled` to mount the node-local state and pipe directories. Choose `cdi-cri` when the kubelet and CRI support CDI devices, or `cdi-annotations` when the runtime consumes CDI annotations. Only use CDI strategies when enabling MPS v3. Both `devicePlugin.deviceListStrategy` and `devicePlugin.mpsV3` apply to the whole NVIDIA device plugin DaemonSet in this Helm release. Node-specific settings belong in `nodeConfiguration`.
+To select the default `namespace-cap` strategy, omit the `mpsv3` object or use `{"computeMode":"namespace-cap"}`. Each selected `mpsv3` object replaces the previous one. Enable `mpsV3.enabled` to mount the node-local state and pipe directories. Choose `cdi-cri` when the kubelet and CRI support CDI devices, or `cdi-annotations` when the runtime consumes CDI annotations. MPS v3 accepts only CDI device-list strategies. The plugin rejects `envvar` and `volume-mounts`. Both `devicePlugin.deviceListStrategy` and `devicePlugin.mpsV3` apply to the whole NVIDIA device plugin DaemonSet in this Helm release. Node-specific settings belong in `nodeConfiguration`.
 
 ## Request compute and memory
 
-Set `nvidia.com/vgpu-mode: mps-v3` on the Pod. The Pod's `hami.io/mps-compute-mode` must match the node's `mpsv3.computeMode`. The Pod defaults to `namespace-cap` when the annotation is omitted. Both strategies reserve core units from a 100-unit budget on each GPU. A resolved `gpucores` value of zero reserves 100 units. Use `nvidia.com/gpumem` or `nvidia.com/gpumem-percentage` according to the [GPU memory request rules](./specify-device-memory-usage.md). The Toolkit receives the final allocation in MiB as both the request and the hard limit. [NVIDIA r620 memory partitioning](https://docs.nvidia.com/deploy/mps/620/mpsv3-memory-partitioning.html)
+Set `nvidia.com/vgpu-mode: mps-v3` on the Pod. The Pod's `hami.io/mps-compute-mode` must match the node's `mpsv3.computeMode`. The Pod defaults to `namespace-cap` when the annotation is omitted. Both strategies reserve core units from a 100-unit budget on each GPU. Without a static SM request, a resolved `gpucores` value of zero reserves 100 units. A static SM request uses the chunk charge in [Request static SMs and optional borrowing](#request-static-sms-and-optional-borrowing). Use `nvidia.com/gpumem` or `nvidia.com/gpumem-percentage` according to the [GPU memory request rules](./specify-device-memory-usage.md). The Toolkit receives the final allocation in MiB as both the request and the hard limit. [NVIDIA r620 memory partitioning](https://docs.nvidia.com/deploy/mps/620/mpsv3-memory-partitioning.html)
 
 Leave `CUDA_MPS_*` and `NVIDIA_GPU_MEMORY_*` settings to HAMi. The webhook rejects these variables in the `env` of GPU containers that explicitly select MPS v3.
 
@@ -135,11 +133,11 @@ Use `nvidia.com/gpu: 2` for two GPUs. Each GPU in a container must receive the s
 
 For `server-timeslice`, `mpsv3.timeslice` accepts `default` (the device's default), `short` (10 ms), `medium` (20 ms), or `long` (50 ms). The optional `mpsv3.timesliceYieldLevel` accepts `1` or `2`. The driver may reject percentages that produce a slice below the device's minimum. [NVIDIA weighted timeslicing](https://docs.nvidia.com/deploy/mps/620/mpsv3-interface.html#weighted-timeslicing)
 
-The node administrator sets GPU compute mode. `server-timeslice` requires `DEFAULT`. For `namespace-cap`, use `EXCLUSIVE_PROCESS` to block independent CUDA contexts from bypassing the MPS compute limit while the server holds the GPU. [NVIDIA GPU Compute Modes](https://docs.nvidia.com/deploy/mps/620/when-to-use-mps.html#gpu-compute-modes)
+The node administrator sets GPU compute mode. `server-timeslice` admits only GPUs in `DEFAULT`. For `namespace-cap`, set `EXCLUSIVE_PROCESS`. The plugin warns when that GPU is in another mode and still starts. Without `EXCLUSIVE_PROCESS`, a direct CUDA context can bypass the MPS compute limit while the server holds the GPU. [NVIDIA GPU Compute Modes](https://docs.nvidia.com/deploy/mps/620/when-to-use-mps.html#gpu-compute-modes)
 
 ## Request static SMs and optional borrowing
 
-Static SM partitioning requires an NVIDIA Ampere or newer GPU. For a `namespace-cap` Pod, add the following annotations and omit `gpucores` if the SM count is the only compute request.
+Static SM partitioning requires a GPU with compute capability 8.0 or newer (Ampere or newer). For a `namespace-cap` Pod, add the following annotations and omit `gpucores` if the SM count is the only compute request.
 
 ```yaml
 metadata:
@@ -150,18 +148,19 @@ metadata:
     hami.io/mps-sm-max-chunks: "16"
 ```
 
-- `hami.io/mps-sm-count` applies to each GPU of every GPU container in the Pod. An Ampere discrete GPU uses 2 SMs per chunk, so the example reserves eight chunks. Hopper and newer discrete GPUs use 8 SMs per chunk. Integrated GPUs use 2 SMs per chunk. A fixed partition can also use the device's remainder if it yields the exact requested count.
+- `hami.io/mps-sm-count` applies to each GPU of every GPU container in the Pod. Pre-Hopper GPUs with compute capability 8.x use 2 SMs per chunk, so the example reserves eight chunks on those GPUs. Hopper and newer discrete GPUs use 8 SMs per chunk, so the same request reserves two chunks. Integrated GPUs use 2 SMs per chunk. A fixed partition can also use the device remainder when that remainder makes the requested count exact.
 - `hami.io/mps-sm-shareable` allows the driver to lend the partition's idle SMs while it has no attached clients. Its default is `false`.
 - `hami.io/mps-sm-max-chunks` caps the **total** chunks the partition may use, including its base reservation. The default `0` disables borrowing. A positive integer must be between the base and total chunks on every allocated GPU. Use `unlimited` to let the driver use available capacity without a configured cap.
 - Borrowing or lending requires a base reservation made of whole chunks. The scheduler and quota account for the base reservation as `ceil(requested SMs / total SMs × 100)`. An explicit `gpucores` value must cover this charge. The driver controls how many additional SMs can be used at runtime.
 
-HAMi binds each partition to the namespace by GPU UUID. The namespace uses an active-thread percentage of 100 in this case. A physical GPU can serve either static SM partitions or namespace percentage allocations at a given time. The driver's ability to create another partition with clients already attached depends on the environment. HAMi returns the driver's error and rolls back the attempted allocation if creation fails. [NVIDIA partition load balancing](https://docs.nvidia.com/deploy/mps/620/mpsv3-interface.html#sm-partition-load-balancing), [NVIDIA namespace assignments](https://docs.nvidia.com/deploy/mps/620/mpsv3-namespaces.html#sm-partition-assignments)
+HAMi binds each partition to the namespace by GPU UUID. The namespace uses an active-thread percentage of 100 in this case. A physical GPU can serve either static SM partitions or namespace percentage allocations at a given time. The driver rejects a new partition while clients are attached to that GPU. HAMi returns the driver error and rolls back the allocation. [NVIDIA partition load balancing](https://docs.nvidia.com/deploy/mps/620/mpsv3-interface.html#sm-partition-load-balancing), [NVIDIA namespace assignments](https://docs.nvidia.com/deploy/mps/620/mpsv3-namespaces.html#sm-partition-assignments)
 
 ## Upgrade, switch strategy, or diagnose a failure
 
 1. Prevent new workloads from landing on the node and drain its MPS workloads.
-2. Apply the new driver, plugin, or node policy after reclamation. The same drain applies before changing `computeMode`, the base timeslice, the yield level, or the state root.
-3. Confirm that the plugin reports healthy devices and run a workload with the intended strategy before reopening the node to GPU workloads.
+2. Apply the new driver, plugin, or `nodeConfiguration` after reclamation. Restart the device plugin after a `nodeconfig` change. The plugin reads that file only at startup. Drain the node before changing `computeMode`, the base timeslice, the yield level, or the state root.
+3. Removing an explicit `timesliceYieldLevel` also requires a restart of the host MPS daemon. Omit the yield setting from the daemon startup configuration. The plugin cannot set yield back to `unset`.
+4. Confirm that the plugin reports healthy devices and run a workload with the intended strategy before reopening the node to GPU workloads.
 
 | Symptom | What to check |
 | --- | --- |

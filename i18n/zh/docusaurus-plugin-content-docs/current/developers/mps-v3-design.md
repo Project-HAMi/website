@@ -1,7 +1,8 @@
 ---
-title: NVIDIA MPS v3 backend design
-description: Architecture, GPU scheduling, allocation, recovery, and cleanup for the HAMi MPS v3 backend.
-sidebar_label: MPS v3 design
+title: NVIDIA MPS v3 后端设计
+description: HAMi MPS v3 后端的架构、调度、分配、恢复和回收。
+sidebar_label: MPS v3 设计
+translated: true
 ---
 
 HAMi 使用 NVIDIA Container Toolkit 的 `apply-cuda-memory-limits` CDI hook 限制 GPU 显存，并通过 MPS v3 共享算力。目前后端仅支持 r620 驱动分支。部署和工作负载示例见[用户指南](../userguide/nvidia-device/mps-v3.md)。
@@ -97,9 +98,9 @@ flowchart TD
 
 管理器对专用状态目录加独占锁，在 `allocations.json` 记录版本、Pod 与容器身份、GPU 集合、额度、SM 选项、资源名称和准备状态。启动时根据权威节点 Pod 列表和 daemon 状态恢复分配。
 
-插件启动时检查 daemon 的 compute policy。创建新 server 前会再次核对基础时间片和 yield。仅当值发生漂移且 daemon 没有任何 server 时，HAMi 才重新应用策略并回读。已有 server 时，配置不符会使该次分配失败。r620 只允许显式设置 yield 为 `1` 或 `2`。要恢复到 `unset`，须排空并重启外部 daemon，同时省略其启动配置中的 yield。 [NVIDIA 加权时间片](https://docs.nvidia.com/deploy/mps/620/mpsv3-interface.html#weighted-timeslicing)
+插件启动时检查 daemon 的 compute policy。创建新 server 前会再次核对基础时间片和 yield。daemon 没有 server 且基础时间片不一致时，HAMi 会重新设置时间片并回读。插件不能清除已经写上的 yield。要恢复到 `unset`，须排空并重启宿主机 daemon，同时省略其启动配置中的 yield。已有 server 时，配置不符会使该次分配失败。r620 只允许显式设置 yield 为 `1` 或 `2`。[NVIDIA 加权时间片](https://docs.nvidia.com/deploy/mps/620/mpsv3-interface.html#weighted-timeslicing)
 
-`namespace-cap` 的活跃线程百分比限制已接入 namespace 的 CUDA client context，调度器按容器记账。对未设置 `EXCLUSIVE_PROCESS` 的 GPU，插件通过 NVML 发现后只告警。MPS server 持卡期间，`EXCLUSIVE_PROCESS` 可阻止其他进程直接创建独立 CUDA context。`server-timeslice` 只接纳使用 `DEFAULT` 的 GPU，时间片权重作用于 MPS server。计算模式由节点管理员设置。
+各策略的计算模式要求见[用户指南](../userguide/nvidia-device/mps-v3.md#申请算力和显存)。`namespace-cap` 下，GPU 不在 `EXCLUSIVE_PROCESS` 时插件只告警。`server-timeslice` 下，GPU 不在 `DEFAULT` 时插件将其标为不兼容。
 
 后台对账每 5 秒尝试执行一轮。它用一次只读查询检查 daemon 连通性，连续三次查询失败会将 MPS GPU 标记为不健康。单个分配的健康检查失败或回收未完成时，只会将该分配涉及的 GPU 标为不健康。设备上报读取最近一次成功落盘的只读快照，无需等待分配或清理中的 MPS CLI 调用。分配意图和清理失败的记录继续保留 GPU 归属。
 
