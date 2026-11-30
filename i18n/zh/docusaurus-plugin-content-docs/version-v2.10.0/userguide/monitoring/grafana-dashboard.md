@@ -40,11 +40,19 @@ curl http://<kubernetes-node-ip>:31993/metrics
 curl http://<kubernetes-node-ip>:31992/metrics
 ```
 
-这些命令只检查 HAMi 的指标端点，不代表 Prometheus 已在采集。请打开 Prometheus 的 `/targets` 页面（Prometheus 3 菜单为 **Status > Target health**，Prometheus 2 为 **Status > Targets**），检查 scheduler 和 vGPU monitor 的采集目标。如果两者都在正常采集，可直接跳到[导入 Dashboard](#导入-dashboard)，无需再配置下方的 Prometheus 采集。
+上面的 `curl` 命令只能确认 HAMi 的指标端点是否可访问，不能确认 Prometheus 是否已采集指标。
+
+打开 Prometheus 的 `/targets` 页面，检查 scheduler 和 vGPU monitor 的采集目标。Prometheus 3 的菜单是 **Status > Target health**，Prometheus 2 是 **Status > Targets**。
+
+如果两者都在正常采集，可直接跳到[导入 Dashboard](#导入-dashboard)，无需再配置下方的 Prometheus 采集。
 
 ### Prometheus Operator
 
-如果 Prometheus 尚未采集 HAMi 指标，而集群使用 Prometheus Operator，可以为已有的 HAMi release 启用 Chart 自带的 ServiceMonitor。以下示例假设 release 名为 `hami`，位于 `kube-system`。先查看 `CHART` 列中的已安装 Chart 版本（例如 `hami-2.10.0` 对应版本 `2.10.0`），再替换下面的 `<installed-chart-version>`：
+如果 Prometheus 还没有采集 HAMi 指标，而且集群使用 Prometheus Operator，可以为已安装的 HAMi 启用 Chart 自带的 ServiceMonitor。
+
+下面的命令假设 release 名为 `hami`，安装在 `kube-system`。先运行 `helm list --namespace kube-system`，在输出中找到该 release。
+
+`CHART` 列会显示它的 Chart 版本。例如，`hami-2.10.0` 对应 `2.10.0`。将升级命令中的 `<installed-chart-version>` 替换为这个版本：
 
 ```bash
 helm list --namespace kube-system
@@ -55,7 +63,7 @@ helm upgrade hami hami-charts/hami \
   --set prometheus.enabled=true
 ```
 
-复用该 release 的原有配置，避免开启监控时重置其他安装设置。如果尚未安装 HAMi，请先参阅[在线安装](../../installation/online-installation.md)。
+`--reuse-values` 会保留该 release 原有的配置。如果尚未安装 HAMi，请先参阅[在线安装](../../installation/online-installation.md)。
 
 Chart 会分别为 `hami-scheduler` 和 vGPU monitor 创建 ServiceMonitor。Helm 渲染 Chart 前，集群中必须存在 `monitoring.coreos.com/v1/ServiceMonitor` CRD。vGPU monitor 的 ServiceMonitor 还要求 `devicePlugin.enabled` 处于开启状态。
 

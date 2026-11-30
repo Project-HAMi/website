@@ -41,11 +41,19 @@ curl http://<kubernetes-node-ip>:31993/metrics
 curl http://<kubernetes-node-ip>:31992/metrics
 ```
 
-These commands check the HAMi endpoints, not whether Prometheus scrapes them. Open Prometheus `/targets` (**Status > Target health** in Prometheus 3, **Status > Targets** in Prometheus 2) and check the scheduler and vGPU monitor targets. If both are being scraped, skip to [Import the dashboard](#import-the-dashboard); no further Prometheus setup is needed.
+The `curl` commands show whether HAMi's metrics endpoints respond. They do not show whether Prometheus collects the metrics.
+
+Open Prometheus `/targets` and check the scheduler and vGPU monitor targets. The menu is **Status > Target health** in Prometheus 3 and **Status > Targets** in Prometheus 2.
+
+If both targets are UP, go to [Import the dashboard](#import-the-dashboard). No further Prometheus setup is needed.
 
 ### Prometheus Operator
 
-If Prometheus is not scraping HAMi yet and you use Prometheus Operator, you can enable the ServiceMonitors in an existing HAMi release. This example assumes the release is named `hami` in `kube-system`. Check the `CHART` column for its installed chart version (for example, `hami-2.10.0` means version `2.10.0`), then replace `<installed-chart-version>` below:
+If Prometheus does not collect HAMi metrics and your cluster uses Prometheus Operator, enable the chart's ServiceMonitors for the installed HAMi release.
+
+The commands below assume the release is named `hami` and is installed in `kube-system`. Run `helm list --namespace kube-system` and find the release in the output.
+
+The `CHART` column shows its chart version. For example, `hami-2.10.0` means `2.10.0`. Replace `<installed-chart-version>` in the upgrade command with that version:
 
 ```bash
 helm list --namespace kube-system
@@ -56,7 +64,7 @@ helm upgrade hami hami-charts/hami \
   --set prometheus.enabled=true
 ```
 
-Reuse the release's existing values so enabling monitoring does not reset other installation settings. If HAMi is not installed yet, follow [Online installation](../../installation/online-installation.md) first.
+`--reuse-values` keeps the release's existing settings when enabling monitoring. If HAMi is not installed yet, follow [Online installation](../../installation/online-installation.md) first.
 
 The chart creates separate ServiceMonitors for `hami-scheduler` and the vGPU monitor. The `monitoring.coreos.com/v1/ServiceMonitor` CRD must exist before Helm renders the chart. The vGPU monitor ServiceMonitor also requires `devicePlugin.enabled`.
 
