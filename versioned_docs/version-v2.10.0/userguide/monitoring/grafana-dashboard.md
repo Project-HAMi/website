@@ -41,15 +41,22 @@ curl http://<kubernetes-node-ip>:31993/metrics
 curl http://<kubernetes-node-ip>:31992/metrics
 ```
 
+These commands check the HAMi endpoints, not whether Prometheus scrapes them. Open Prometheus `/targets` (**Status > Target health** in Prometheus 3, **Status > Targets** in Prometheus 2) and check the scheduler and vGPU monitor targets. If both are being scraped, skip to [Import the dashboard](#import-the-dashboard); no further Prometheus setup is needed.
+
 ### Prometheus Operator
 
-If Prometheus Operator is installed, enable the ServiceMonitors included in the HAMi Helm chart:
+If Prometheus is not scraping HAMi yet and you use Prometheus Operator, you can enable the ServiceMonitors in an existing HAMi release. This example assumes the release is named `hami` in `kube-system`. Check the `CHART` column for its installed chart version (for example, `hami-2.10.0` means version `2.10.0`), then replace `<installed-chart-version>` below:
 
 ```bash
-helm upgrade --install hami hami-charts/hami \
+helm list --namespace kube-system
+helm upgrade hami hami-charts/hami \
   --namespace kube-system \
+  --version <installed-chart-version> \
+  --reuse-values \
   --set prometheus.enabled=true
 ```
+
+Reuse the release's existing values so enabling monitoring does not reset other installation settings. If HAMi is not installed yet, follow [Online installation](../../installation/online-installation.md) first.
 
 The chart creates separate ServiceMonitors for `hami-scheduler` and the vGPU monitor. The `monitoring.coreos.com/v1/ServiceMonitor` CRD must exist before Helm renders the chart. The vGPU monitor ServiceMonitor also requires `devicePlugin.enabled`.
 

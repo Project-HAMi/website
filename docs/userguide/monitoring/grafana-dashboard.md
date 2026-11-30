@@ -41,7 +41,7 @@ curl http://<kubernetes-node-ip>:31993/metrics
 curl http://<kubernetes-node-ip>:31992/metrics
 ```
 
-These commands check the HAMi endpoints, not whether Prometheus scrapes them. Check the Prometheus **Status > Targets** page for the scheduler and vGPU monitor targets. If both are being scraped, skip to [Import the dashboard](#import-the-dashboard); no further Prometheus setup is needed.
+These commands check the HAMi endpoints, not whether Prometheus scrapes them. Open Prometheus `/targets` (**Status > Target health** in Prometheus 3, **Status > Targets** in Prometheus 2) and check the scheduler and vGPU monitor targets. If both are being scraped, skip to [Import the dashboard](#import-the-dashboard); no further Prometheus setup is needed.
 
 ### Prometheus Operator
 

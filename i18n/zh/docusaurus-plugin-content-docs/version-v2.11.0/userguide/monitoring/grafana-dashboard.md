@@ -40,7 +40,7 @@ curl http://<kubernetes-node-ip>:31993/metrics
 curl http://<kubernetes-node-ip>:31992/metrics
 ```
 
-这些命令只检查 HAMi 的指标端点，不代表 Prometheus 已在采集。请到 Prometheus 的 **Status > Targets** 页面检查 scheduler 和 vGPU monitor 的采集目标。如果两者都在正常采集，可直接跳到[导入 Dashboard](#导入-dashboard)，无需再配置下方的 Prometheus 采集。
+这些命令只检查 HAMi 的指标端点，不代表 Prometheus 已在采集。请打开 Prometheus 的 `/targets` 页面（Prometheus 3 菜单为 **Status > Target health**，Prometheus 2 为 **Status > Targets**），检查 scheduler 和 vGPU monitor 的采集目标。如果两者都在正常采集，可直接跳到[导入 Dashboard](#导入-dashboard)，无需再配置下方的 Prometheus 采集。
 
 ### Prometheus Operator
 
