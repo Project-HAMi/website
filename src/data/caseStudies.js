@@ -1,5 +1,35 @@
 const caseStudiesData = [
   {
+    name: "Bank of Ningbo",
+    nameZh: "宁波银行",
+    logo: "/img/adopters/bank-of-ningbo.png",
+    website: "https://www.nbcb.com.cn/",
+    publishedAt: "2026-11-02",
+    metric: {
+      en: "General-purpose GPUs and domestic accelerators under unified management, with tiered multi-model routing in place",
+      zh: "通用 GPU 与国产加速器统一纳管，初步建立分层多模型路由",
+    },
+    summary: {
+      en: "Running financial LLMs in a private cloud on a four-layer Kubernetes architecture, with HAMi managing heterogeneous compute and Higress governing inference services.",
+      zh: "在金融私有云中以 Kubernetes 为底座搭建四层架构运行金融大模型，HAMi 负责异构算力的管理与调度，Higress 负责推理服务治理。",
+    },
+    highlights: [
+      {
+        en: "HAMi registers adapted general-purpose GPUs and domestic accelerators as Kubernetes resources; whole-device or fine-grained allocation is chosen per hardware capability, and both have been validated in selected scenarios.",
+        zh: "HAMi 把适配好的通用 GPU 和国产加速器注册成 Kubernetes 资源，按硬件能力选择整卡分配或细粒度切分，两种方式已在部分场景得到验证。",
+      },
+      {
+        en: "Higress gives applications a single inference entry point and routes requests by their attributes to models of different sizes, so routine question answering does not consume high-end compute.",
+        zh: "Higress 为业务提供统一的推理入口，按请求属性把请求路由到不同规格的模型，日常问答不再占用高端算力。",
+      },
+      {
+        en: "Model services of the same specification on the GPU and domestic accelerator clusters are shared behind one entry point, with basic traffic overflow and failover validated in selected scenarios.",
+        zh: "GPU 集群和国产加速器集群上同规格的模型服务通过同一入口共享使用，基本的流量溢出与容灾已在部分场景得到验证。",
+      },
+    ],
+    url: "https://endusers.cncf.io/architectures/bank-of-ningbo/",
+  },
+  {
     name: "Seres",
     nameZh: "赛力斯",
     logo: "/img/adopters/seres.svg",
