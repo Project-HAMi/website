@@ -453,5 +453,11 @@
     "nameZh": "Cloudeka",
     "logo": "/img/adopters/cloudeka.svg",
     "website": "https://www.cloudeka.id/"
+  },
+  {
+    "name": "Bank of Ningbo",
+    "nameZh": "宁波银行",
+    "logo": "/img/adopters/bank-of-ningbo.png",
+    "website": "https://www.nbcb.com.cn/"
   }
 ]
