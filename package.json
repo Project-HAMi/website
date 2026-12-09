@@ -66,11 +66,11 @@
   },
   "devDependencies": {
     "@docusaurus/faster": "^3.10.1",
-    "@swc/core": "^1.16.22",
+    "@swc/core": "^1.16.30",
     "docusaurus-plugin-llms": "0.6.2",
-    "js-yaml": "^5.5.0",
+    "js-yaml": "^5.5.1",
     "markdownlint-cli": "^0.50.1",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "swc-loader": "^0.2.7"
   },
   "overrides": {
