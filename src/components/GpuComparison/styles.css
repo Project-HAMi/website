@@ -1,0 +1,459 @@
+.plan-b-preview {
+  --primary: #10d05d;
+  --link: #0a8f3d;
+  --text: #15202b;
+  --heading: #0f1722;
+  --muted: #4f6378;
+  --canvas: #f5f8fb;
+  --surface: #ffffff;
+  --border: #d5dee8;
+  --warning: #f5b942;
+  --code-surface: #171e27;
+  --code-text: #f5f7fa;
+  --display: "Space Grotesk", "Avenir Next", "Segoe UI", sans-serif;
+  --body: "Source Sans 3", "Noto Sans", "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+  font: 16px/1.6 var(--body);
+  color: var(--text);
+}
+.plan-b-preview a {
+  color: var(--link);
+  text-underline-offset: 0.2em;
+}
+.plan-b-preview :focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 3px;
+}
+.plan-b-preview [data-panels] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.plan-b-preview [data-panels] > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.plan-b-preview [data-panels] > [hidden] {
+  display: block;
+  visibility: hidden;
+}
+.plan-b-preview .plan-b-heading {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 40px;
+}
+.plan-b-preview .crumb {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.plan-b-preview h1,
+.plan-b-preview h2 {
+  color: var(--heading);
+  font-family: var(--display);
+  font-weight: 600;
+}
+.plan-b-preview h1 {
+  font-size: clamp(2rem, 3.2vw, 2.5rem);
+  line-height: 1.2;
+  margin: 16px 0 20px;
+}
+.plan-b-preview .plan-b-heading p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.plan-b-preview .chip {
+  display: none;
+}
+.plan-b-preview .methods {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 48px;
+  margin-top: 24px;
+}
+.plan-b-preview .method {
+  position: relative;
+  min-width: 0;
+}
+.plan-b-preview .method + .method::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -24px;
+  width: 1px;
+  background: var(--border);
+}
+.plan-b-preview h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.35;
+}
+.plan-b-preview .intro {
+  margin: 6px 0 12px;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+.plan-b-preview [role="tablist"] {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--border);
+}
+.plan-b-preview [role="tab"] {
+  position: relative;
+  min-height: 44px;
+  padding: 7px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 0.875rem/1.2 var(--body);
+  text-align: center;
+  cursor: pointer;
+}
+.plan-b-preview [role="tab"]:hover {
+  color: var(--heading);
+  background: var(--canvas);
+}
+.plan-b-preview [role="tab"][aria-selected="true"] {
+  color: var(--heading);
+  background: transparent;
+  font-weight: 700;
+}
+.plan-b-preview [role="tab"][aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  background: var(--primary);
+}
+.plan-b-preview [role="tab"]:focus-visible {
+  outline-offset: -2px;
+}
+.plan-b-preview [role="tabpanel"] {
+  padding-top: 16px;
+}
+.plan-b-preview .example-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+.plan-b-preview .example {
+  margin: 0;
+  font-size: 0.93rem;
+}
+.plan-b-preview .example strong {
+  color: var(--heading);
+  font-size: 1.14rem;
+  font-weight: 700;
+}
+.plan-b-preview .mode {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.plan-b-preview pre {
+  margin: 0;
+  padding: 12px 15px;
+  border-radius: 8px;
+  background: var(--code-surface);
+  color: var(--code-text);
+  overflow: auto;
+  font: 0.875rem/1.65 var(--mono);
+  tab-size: 2;
+}
+.plan-b-preview pre code {
+  font: inherit;
+}
+.plan-b-preview .note {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 0.91rem;
+}
+.plan-b-preview .note > div > strong {
+  display: block;
+  color: var(--heading);
+  margin-bottom: 4px;
+}
+.plan-b-preview .note p {
+  margin: 3px 0 0;
+}
+.plan-b-preview .note p + p {
+  margin-top: 6px;
+}
+.plan-b-preview .note code {
+  padding: 0.03em 0.17em;
+  border-radius: 3px;
+  background: var(--canvas);
+  color: var(--text);
+  font: 0.95em var(--mono);
+  overflow-wrap: anywhere;
+}
+.plan-b-preview .note code.symbol {
+  white-space: nowrap;
+}
+.plan-b-preview .note a {
+  display: inline-block;
+  margin-top: 6px;
+}
+.plan-b-preview .unavailable {
+  margin: 0;
+  border-left: 3px solid var(--warning);
+  padding-left: 10px;
+  color: var(--heading);
+  font-weight: 700;
+}
+.plan-b-preview .message-actions {
+  margin-top: 12px;
+}
+.plan-b-preview .switch {
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--canvas);
+  color: var(--heading);
+  font: 600 0.875rem var(--body);
+  cursor: pointer;
+}
+.plan-b-preview .switch:hover {
+  border-color: var(--link);
+}
+
+.theme-doc-markdown .plan-b-preview .plan-b-heading h1 {
+  font-size: clamp(2rem, 3.2vw, 2.5rem);
+}
+.theme-doc-markdown .plan-b-preview pre {
+  background: var(--code-surface) !important;
+  color: var(--code-text);
+}
+.plan-b-preview pre code {
+  background: transparent;
+  color: inherit;
+  border: 0;
+  display: block;
+  padding: 0;
+}
+.plan-b-preview [role="tab"] {
+  overflow-wrap: anywhere;
+}
+
+/* This comparison page uses the full article row without a right-hand contents column. */
+.plan-b-wide-preview .docItemCol_z5aJ {
+  --ifm-col-width: 100%;
+  flex: 0 0 100%;
+  max-width: 100% !important;
+  min-width: 0;
+}
+.plan-b-wide-preview .docMainContainer_TBSr > .container {
+  width: 100%;
+  max-width: none;
+}
+.plan-b-preview .methods {
+  row-gap: 0;
+}
+.plan-b-preview .method {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+}
+
+@media (max-width: 640px) {
+  .plan-b-preview .methods {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 24px;
+  }
+  .plan-b-preview .method {
+    display: block;
+    grid-row: auto;
+  }
+  .plan-b-preview .method + .method {
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+  }
+  .plan-b-preview .method + .method::before {
+    content: none;
+  }
+  .plan-b-preview [role="tab"] {
+    padding-inline: 4px;
+    overflow-wrap: normal;
+  }
+}
+@media (max-width: 360px) {
+  .plan-b-preview [role="tablist"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 4px;
+  }
+}
+
+/* This page has one configuration task; reuse the same section spacing. */
+@media (min-width: 641px) {
+  .plan-b-preview .methods.core-methods {
+    grid-template-columns: minmax(0, 67%);
+  }
+}
+.plan-b-preview .core-methods > .method {
+  display: block;
+  grid-row: auto;
+}
+
+.plan-b-preview .core-runtime {
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.plan-b-preview .core-guide-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 6px;
+  font: 400 0.91rem/1.6 var(--body);
+}
+.plan-b-preview .core-guide-links > a {
+  display: block;
+  margin: 0;
+  font: inherit;
+}
+.plan-b-preview [role="tablist"] {
+  grid-template-columns: repeat(4, minmax(min-content, 1fr));
+}
+.plan-b-preview [role="tab"] {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.plan-b-preview .tab-caption {
+  display: inline-grid;
+  grid-template-columns: max-content minmax(0, auto);
+  max-width: 100%;
+  align-items: center;
+  column-gap: 5px;
+}
+.plan-b-preview .tab-caption-text {
+  text-align: center;
+}
+.plan-b-preview .tab-caption > .tab-support-icon {
+  margin: 0;
+}
+.plan-b-preview .tab-support-icon > svg {
+  display: block;
+}
+.plan-b-preview .tab-support-icon {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-inline-end: 5px;
+  vertical-align: -0.05em;
+  color: var(--link);
+}
+.plan-b-preview .tab-support-icon--unsupported {
+  color: var(--muted);
+}
+@media (max-width: 360px) {
+  .plan-b-preview [role="tablist"] {
+    grid-template-columns: repeat(2, minmax(min-content, 1fr));
+  }
+}
+
+.plan-b-preview .note p code {
+  position: relative;
+  top: -0.06em;
+}
+.plan-b-preview .note code {
+  border-color: var(--border);
+}
+.plan-b-preview .tab-caption-text > span {
+  white-space: nowrap;
+}
+.plan-b-preview .note a,
+.plan-b-preview .core-guide-links > a {
+  font: 400 0.91rem/1.6 var(--body);
+}
+[data-theme="dark"] .plan-b-preview {
+  --link: #35e37b;
+  --text: #f5f7fa;
+  --heading: #f5f7fa;
+  --muted: var(--hami-color-muted);
+  --canvas: #0b0f14;
+  --surface: #171e27;
+  --border: #2a3442;
+  background: transparent;
+}
+
+.plan-b-preview .methods {
+  margin-top: 32px;
+}
+.plan-b-preview [role="tabpanel"] {
+  padding-top: 28px;
+}
+.plan-b-preview .example-header {
+  margin-bottom: 12px;
+}
+.plan-b-preview [role="tabpanel"] > pre + .note {
+  margin-top: 32px;
+}
+
+@media (max-width: 640px) {
+  .plan-b-preview .methods {
+    row-gap: 32px;
+  }
+  .plan-b-preview .method + .method {
+    padding-top: 32px;
+  }
+}
+.plan-b-preview .core-runtime {
+  margin-top: 32px;
+}
+.plan-b-preview .note .rule-list {
+  list-style: disc outside;
+  margin: 3px 0 0;
+  padding-inline-start: 1em;
+}
+.plan-b-preview .note .rule-list li + li {
+  margin-top: 6px;
+}
+.plan-b-preview .note .rule-list li > p {
+  margin: 0;
+}
+.plan-b-preview .note .rule-list li::marker {
+  font-size: 0.8em;
+}
+/* This page has one configuration task; reuse the same section spacing. */
+@media (min-width: 641px) {
+  .plan-b-preview .methods.core-methods {
+    grid-template-columns: minmax(0, 67%);
+  }
+}
+.plan-b-preview .core-methods > .method {
+  display: block;
+  grid-row: auto;
+}
+
+.plan-b-preview .core-runtime {
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.plan-b-preview .core-guide-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 6px;
+  font: 400 0.91rem/1.6 var(--body);
+}
+.plan-b-preview .core-guide-links > a {
+  display: block;
+  margin: 0;
+  font: inherit;
+}
+
+.plan-b-preview .core-runtime {
+  margin-top: 32px;
+}
+
+html[data-theme="dark"] .theme-doc-markdown .plan-b-preview pre {
+  background: #0b0f14 !important;
+  border-color: #4f6378;
+}
+html[data-theme="dark"] .plan-b-preview pre .example-value {
+  color: #35e37b;
+}
