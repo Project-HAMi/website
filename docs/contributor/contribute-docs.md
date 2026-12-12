@@ -284,15 +284,20 @@ To update the changelog, edit `CHANGELOG.md` directly.
 
 ## Adding Events
 
-The Events page (`/events`) and landing pages (`/landing/:slug`) are driven by `src/data/events.js`. Each event entry creates a landing page and appears in the events listing.
+HAMi has two event surfaces:
 
-### 1. Add the event data
+- **Landing pages** (`/landing/:slug`) - driven by `src/data/events.js`. Each entry creates a page with banner, description, slides, and links.
+- **Events calendar** (`/events`) - driven by Google Calendar ICS feeds configured in `docusaurus.config.js` (`plugin-events`). It shows only events from **today through 6 months ahead**.
+
+To add a public event, you typically do both: add a landing page entry **and** add the event to the community Google Calendar.
+
+### 1. Add the landing page entry
 
 Edit `src/data/events.js` and add a new event object to the array. Use the following fields:
 
 | Field | Required | Description |
 | --- | --- | --- |
-| `slug` | Yes | Unique identifier (kebab-case), used in URLs and directory names |
+| `slug` | Yes | Unique identifier (kebab-case, **no year**), used in URLs and as base for directory names. Example: `kubecon-japan` |
 | `title` | Yes | Object with `en` and `zh` keys |
 | `date` | Yes | Start date in `YYYY-MM-DD` format |
 | `endDate` | No | End date for multi-day events |
@@ -302,7 +307,7 @@ Edit `src/data/events.js` and add a new event object to the array. Use the follo
 | `location` | Yes | Object with `en` and `zh` keys |
 | `address` | No | Structured address for schema.org (see existing entries) |
 | `room` | No | Room/venue detail |
-| `banner` | Recommended | Path to banner image under `/img/events/<slug>/` |
+| `banner` | Recommended | Path to banner image under `/img/events/<YYYY-slug>/` |
 | `description` | Yes | Object with `en` and `zh` keys |
 | `resources` | No | Object with `communityFlyer` and/or `talkSlides` (see below) |
 | `caseStudy` | No | Related case study object (see KubeCon Japan entry) |
@@ -316,11 +321,11 @@ Edit `src/data/events.js` and add a new event object to the array. Use the follo
 ```js
 resources: {
   communityFlyer: { en: "Community Flyer", zh: "社区宣传册", url: "/resources/events/flyers/community-flyer.pdf" },
-  talkSlides: { en: "Talk Slides", zh: "演讲幻灯片", url: "/resources/events/<slug>/slides.pdf" },
+  talkSlides: { en: "Talk Slides", zh: "演讲幻灯片", url: "/resources/events/<YYYY-slug>/slides.pdf" },
   // For multiple slide decks:
   talkSlides: [
-    { en: "Keynote Title", zh: "主题演讲标题", url: "/resources/events/<slug>/keynote.pdf" },
-    { en: "Session Title", zh: "专场标题", url: "/resources/events/<slug>/session.pdf" },
+    { en: "Keynote Title", zh: "主题演讲标题", url: "/resources/events/<YYYY-slug>/keynote.pdf" },
+    { en: "Session Title", zh: "专场标题", url: "/resources/events/<YYYY-slug>/session.pdf" },
   ],
 }
 ```
@@ -330,10 +335,10 @@ resources: {
 Place a banner image at:
 
 ```
-static/img/events/<slug>/banner.jpg
+static/img/events/<YYYY-slug>/banner.jpg
 ```
 
-The filename can be anything; reference it in the `banner` field as `/img/events/<slug>/filename.jpg`.
+The filename can be anything; reference it in the `banner` field as `/img/events/<YYYY-slug>/filename.jpg`.
 
 Recommended: 1920×1080, JPG or PNG, under 500 KB.
 
@@ -342,20 +347,31 @@ Recommended: 1920×1080, JPG or PNG, under 500 KB.
 Place resource files at:
 
 ```
-static/resources/events/<slug>/filename.pdf
+static/resources/events/<YYYY-slug>/filename.pdf
 ```
 
-Reference them in the `resources` field using the path `/resources/events/<slug>/filename.pdf`.
+Reference them in the `resources` field using the path `/resources/events/<YYYY-slug>/filename.pdf`.
 
 Use the shared community flyer at `/resources/events/flyers/community-flyer.pdf` if you don't have a custom flyer.
 
 ### 4. Naming convention
 
-- **Directory name**: Use the event slug prefixed with the year, e.g., `2026-kubecon-japan`
-- **Slug format**: `YYYY-event-name` (lowercase, kebab-case)
-- **Both `static/img/events/` and `static/resources/events/` must have a directory with the same name**
+- **Slug**: kebab-case, **no year prefix**. Examples: `kubecon-japan`, `coscup-2026`, `kcd-vietnam`
+- **Directory name**: `YYYY-` + slug. Examples: `2026-kubecon-japan`, `2026-coscup-2026`, `2026-kcd-vietnam`
+- **Both `static/img/events/` and `static/resources/events/` must have a directory with the same name** (`YYYY-slug`)
 
-### 5. Verify
+### 5. Add to the Events calendar (optional but recommended)
+
+The `/events` page reads from two Google Calendars via ICS feeds (configured in `docusaurus.config.js` under `plugin-events` → `sources`):
+
+| Calendar       | Purpose                              |
+| -------------- | ------------------------------------ |
+| Community Call | Bi-weekly community meetings         |
+| Conferences    | Conference talks, workshops, meetups |
+
+To appear on `/events`, add the event to the appropriate Google Calendar. Only events from **today through 6 months ahead** are shown. Past events and events beyond 6 months do not appear.
+
+### 6. Verify
 
 Run the build to verify:
 
@@ -365,9 +381,10 @@ npm run build:fast
 
 Check that:
 
-- The event appears on `/events` (calendar view) and `/landing` (list view)
 - The landing page at `/landing/<slug>` loads with banner, description, and resources
+- The event appears on `/landing` (list view)
 - Resource links work (open in new tab)
+- If added to Google Calendar: appears on `/events` within 6-month window
 
 ## FAQ
 
