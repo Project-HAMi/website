@@ -282,6 +282,93 @@ The changelog is auto-generated from `CHANGELOG.md` at the repo root by a custom
 
 To update the changelog, edit `CHANGELOG.md` directly.
 
+## Adding Events
+
+The Events page (`/events`) and landing pages (`/landing/:slug`) are driven by `src/data/events.js`. Each event entry creates a landing page and appears in the events listing.
+
+### 1. Add the event data
+
+Edit `src/data/events.js` and add a new event object to the array. Use the following fields:
+
+| Field | Required | Description |
+| --- | --- | --- |
+| `slug` | Yes | Unique identifier (kebab-case), used in URLs and directory names |
+| `title` | Yes | Object with `en` and `zh` keys |
+| `date` | Yes | Start date in `YYYY-MM-DD` format |
+| `endDate` | No | End date for multi-day events |
+| `startTime` / `endTime` | No | Time in 24-hour format (e.g., `"14:00"`) |
+| `timeZone` | No | Time zone abbreviation (e.g., `"KST"`, `"CEST"`) |
+| `speaker` | No | Comma-separated speaker names |
+| `location` | Yes | Object with `en` and `zh` keys |
+| `address` | No | Structured address for schema.org (see existing entries) |
+| `room` | No | Room/venue detail |
+| `banner` | Recommended | Path to banner image under `/img/events/<slug>/` |
+| `description` | Yes | Object with `en` and `zh` keys |
+| `resources` | No | Object with `communityFlyer` and/or `talkSlides` (see below) |
+| `caseStudy` | No | Related case study object (see KubeCon Japan entry) |
+| `cta` | No | Object with `discordUrl` and/or `githubUrl` |
+| `externalUrl` | No | Event website URL |
+| `talkUrl` | No | Specific talk/session URL |
+| `price` / `priceCurrency` | No | For paid events |
+
+**Resources structure:**
+
+```js
+resources: {
+  communityFlyer: { en: "Community Flyer", zh: "社区宣传册", url: "/resources/events/flyers/community-flyer.pdf" },
+  talkSlides: { en: "Talk Slides", zh: "演讲幻灯片", url: "/resources/events/<slug>/slides.pdf" },
+  // For multiple slide decks:
+  talkSlides: [
+    { en: "Keynote Title", zh: "主题演讲标题", url: "/resources/events/<slug>/keynote.pdf" },
+    { en: "Session Title", zh: "专场标题", url: "/resources/events/<slug>/session.pdf" },
+  ],
+}
+```
+
+### 2. Add banner image
+
+Place a banner image at:
+
+```
+static/img/events/<slug>/banner.jpg
+```
+
+The filename can be anything; reference it in the `banner` field as `/img/events/<slug>/filename.jpg`.
+
+Recommended: 1920×1080, JPG or PNG, under 500 KB.
+
+### 3. Add resource files (slides, flyers)
+
+Place resource files at:
+
+```
+static/resources/events/<slug>/filename.pdf
+```
+
+Reference them in the `resources` field using the path `/resources/events/<slug>/filename.pdf`.
+
+Use the shared community flyer at `/resources/events/flyers/community-flyer.pdf` if you don't have a custom flyer.
+
+### 4. Naming convention
+
+- **Directory name**: Use the event slug prefixed with the year, e.g., `2026-kubecon-japan`
+- **Slug format**: `YYYY-event-name` (lowercase, kebab-case)
+- **Both `static/img/events/` and `static/resources/events/` must have a directory with the same name**
+
+### 5. Verify
+
+Run the build to verify:
+
+```bash
+npm run build:fast
+```
+
+Check that:
+
+- The event appears on `/events` (calendar view) and `/landing` (list view)
+- The landing page at `/landing/<slug>` loads with banner, description, and resources
+- Resource links work (open in new tab)
+
 ## FAQ
 
 **The build fails with a broken link error.** Run `npm run build` locally to see the exact file and line. Fix the link and rebuild.

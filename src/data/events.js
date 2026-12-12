@@ -60,7 +60,7 @@ const events = [
       addressCountry: "JP",
     },
     banner:
-      "/img/events/2026-kubecon-jp/shared-gpu-scheduling-proactive-autoscaling-a-p_kim-jelveh.jpeg",
+      "/img/events/2026-kubecon-japan/shared-gpu-scheduling-proactive-autoscaling-a-p_kim-jelveh.jpeg",
     description: {
       en: 'Join the HAMi team at KubeCon + CloudNativeCon Japan 2026, the CNCF\'s flagship conference. Visit our booth in the Solutions Showcase and catch our talk "Shared GPU Scheduling + Proactive Autoscaling" on orchestrating GPU workloads with HAMi on Kubernetes.',
       zh: "欢迎参加 KubeCon + CloudNativeCon 日本 2026，CNCF 旗舰大会。欢迎莅临 Solutions Showcase 展区 HAMi 展位，并聆听我们的演讲「共享 GPU 调度与主动自动伸缩」——基于 Kubernetes 与 HAMi 编排 GPU 工作负载。",
@@ -201,6 +201,13 @@ const events = [
       addressCountry: "CN",
     },
     banner: "/img/events/2026-hami-meetup-shanghai/hami-meetup-shanghai-sept.jpg",
+    resources: {
+      communityFlyer: {
+        en: "Community Flyer",
+        zh: "社区宣传册",
+        url: "/resources/events/flyers/community-flyer.pdf",
+      },
+    },
     description: {
       en: 'The first offline special event since HAMi was accepted as a CNCF Incubating project. On the afternoon of September 6, join us in Shanghai for technical talks, a community panel, and the Incubating milestone session under the theme "race efficiency, not compute", followed by a Community Night in the evening. Free registration, a warm-up ahead of KubeCon China 2026.',
       zh: "HAMi 晋级 CNCF 孵化项目后的首场线下特别活动。9 月 6 日下午，主题演讲、社区圆桌与 Incubating 里程碑环节将围绕「不卷算力，卷效率」展开，晚间为 HAMi Community Night。活动免费报名，正值 KubeCon China 2026 开幕前夕，欢迎顺路相聚上海。",
@@ -344,7 +351,7 @@ const events = [
       talkSlides: {
         en: "Talk Slides",
         zh: "演讲幻灯片",
-        url: "/resources/events/2026-o11y-summit-europe/ossummit_europe_agents.pdf",
+        url: "/resources/events/2026-opensource-summit-europe/ossummit_europe_agents.pdf",
       },
     },
     externalUrl: "https://events.linuxfoundation.org/open-source-summit-europe/",
