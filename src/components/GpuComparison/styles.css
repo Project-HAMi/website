@@ -218,7 +218,7 @@
   border-color: var(--link);
 }
 
-.theme-doc-markdown .plan-b-preview .plan-b-heading h1 {
+.theme-doc-markdown .plan-b-preview > h1 {
   font-size: clamp(2rem, 3.2vw, 2.5rem);
 }
 .theme-doc-markdown .plan-b-preview pre {
@@ -456,4 +456,60 @@ html[data-theme="dark"] .theme-doc-markdown .plan-b-preview pre {
 }
 html[data-theme="dark"] .plan-b-preview pre .example-value {
   color: #35e37b;
+}
+
+.plan-b-preview .comparison-yaml {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+}
+.plan-b-preview .comparison-yaml-measure {
+  position: absolute;
+  width: max-content;
+  white-space: pre;
+  font: 0.875rem/1.65 var(--mono);
+  tab-size: 2;
+  visibility: hidden;
+  pointer-events: none;
+}
+.plan-b-preview .comparison-yaml pre.comparison-yaml-wrapped code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.plan-b-preview .comparison-yaml-actions {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  gap: 0.2rem;
+}
+.plan-b-preview .comparison-yaml-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: var(--ifm-global-radius);
+  background: var(--code-surface);
+  color: var(--code-text);
+  opacity: 0.65;
+}
+.plan-b-preview .comparison-yaml-actions button:hover,
+.plan-b-preview .comparison-yaml-actions button:focus-visible,
+.plan-b-preview .comparison-yaml-actions button[aria-pressed="true"],
+.plan-b-preview .comparison-yaml-actions button.comparison-yaml-copied {
+  opacity: 1;
+}
+.plan-b-preview .comparison-yaml-actions button[aria-pressed="true"],
+.plan-b-preview .comparison-yaml-actions button.comparison-yaml-copied {
+  color: #35e37b;
+}
+.plan-b-preview .comparison-yaml-actions svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+.plan-b-preview [role="tabpanel"] > .comparison-yaml + .note {
+  margin-top: 32px;
 }
