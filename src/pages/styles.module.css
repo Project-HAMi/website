@@ -19,7 +19,7 @@
 
 .heroContent {
   display: grid;
-  grid-template-columns: minmax(520px, 640px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 44%) minmax(0, 56%);
   gap: var(--hami-space-32);
   align-items: center;
 }
@@ -553,6 +553,16 @@
 }
 
 @media (max-width: 1240px) {
+  .heroContent {
+    grid-template-columns: minmax(0, 42%) minmax(0, 58%);
+    gap: var(--hami-space-24);
+  }
+
+  .heroVisual {
+    max-height: none;
+    overflow: visible;
+  }
+
   .ecoLogoGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
