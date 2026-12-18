@@ -44,16 +44,13 @@
 
 .select,
 .input {
-  width: 100%;
   min-width: 0;
-  box-sizing: border-box;
   padding: 0.6rem;
   border-radius: var(--ifm-global-radius);
   border: 1px solid var(--ifm-color-emphasis-400);
   background-color: var(--ifm-background-color);
   color: var(--ifm-font-color-base);
   font-size: 1rem;
-  line-height: 1.4;
   transition: border-color 0.2s ease;
 }
 
