@@ -148,7 +148,7 @@ const DEVSTATS_URL = "https://hami.devstats.cncf.io/d/18/overall-project-statist
 const GITHUB_REPO_URL = "https://github.com/Project-HAMi/HAMi";
 const DOCKER_IMAGE_URL = "https://hub.docker.com/r/projecthami/hami";
 // The survey form is region-specific: Feishu for zh, Google Forms for everyone else.
-const SURVEY_URL_EN = "https://forms.gle/CTXZmG1WUgE9vPBm8";
+const SURVEY_URL_EN = "https://forms.gle/n2AqS4to3sum5xzJ9";
 const SURVEY_URL_ZH = "https://dynamia-ai.feishu.cn/share/base/form/shrcnI1cfFqgx3jWQ76U3HUhwhQ";
 
 function formatCompactNumber(value) {
