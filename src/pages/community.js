@@ -83,7 +83,7 @@ export default function CommunityPage() {
   // The survey form is region-specific: Feishu for zh, Google Forms for everyone else.
   const surveyUrl = isZh
     ? "https://dynamia-ai.feishu.cn/share/base/form/shrcnI1cfFqgx3jWQ76U3HUhwhQ"
-    : "https://forms.gle/CTXZmG1WUgE9vPBm8";
+    : "https://forms.gle/n2AqS4to3sum5xzJ9";
   const wechatOfficialQr = useBaseUrl("img/community/wechat-official-account-qr.jpg");
   const wechatVideoQr = useBaseUrl("img/community/wechat-video-channel-qr.jpg");
   const wechatAssistantQr = useBaseUrl("img/community/wechat-assistant-qr.jpg");

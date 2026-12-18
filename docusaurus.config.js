@@ -432,7 +432,7 @@ const config = {
             },
             {
               label: "Community Survey",
-              href: "https://forms.gle/CTXZmG1WUgE9vPBm8",
+              href: "https://forms.gle/n2AqS4to3sum5xzJ9",
             },
           ],
         },

@@ -167,7 +167,7 @@ function Footer() {
   // FontAwesome free has no Xiaohongshu glyph; use the brand mark directly.
   const xhsLabels = new Set(["Xiaohongshu", "小红书"]);
   // The survey form is region-specific: Feishu for zh, Google Forms for everyone else.
-  const SURVEY_URL_EN = "https://forms.gle/CTXZmG1WUgE9vPBm8";
+  const SURVEY_URL_EN = "https://forms.gle/n2AqS4to3sum5xzJ9";
   const SURVEY_URL_ZH = "https://dynamia-ai.feishu.cn/share/base/form/shrcnI1cfFqgx3jWQ76U3HUhwhQ";
   const iconizedLinks = adjustedLinks?.map((group) => ({
     ...group,
