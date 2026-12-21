@@ -65,7 +65,7 @@ resources:
 <p>When{" "}<code>nvidia.com/gpucores</code>{" "}is not specified, HAMi does not reserve GPU compute capacity by default.</p>
 </li>
 </ul>
-<div className="core-guide-links"><a href="https://project-hami.io/docs/userguide/configure#container-environment">View continuous throttling configuration ↗</a></div>
+<div className="core-guide-links"><a target="_blank" rel="noopener noreferrer" href="https://project-hami.io/docs/userguide/configure#container-environment">View continuous throttling configuration ↗</a></div>
 </div>
 </div>
 </section>
@@ -98,7 +98,7 @@ resources:
 <p>Omit the{" "}<code>%</code>{" "}suffix.</p>
 </li>
 </ul>
-<div className="core-guide-links"><a href="https://project-hami.io/docs/installation/how-to-use-hami-dra#deviceplugin-compatible-mode">View DRA compatibility mode ↗</a></div>
+<div className="core-guide-links"><a target="_blank" rel="noopener noreferrer" href="https://project-hami.io/docs/installation/how-to-use-hami-dra#deviceplugin-compatible-mode">View DRA compatibility mode ↗</a></div>
 </div>
 </div>
 <div className="note core-runtime">
@@ -118,7 +118,7 @@ resources:
 <p>When{" "}<code>nvidia.com/gpucores</code>{" "}is not specified, HAMi-DRA compatibility mode reserves the compute capacity of the entire GPU by default.</p>
 </li>
 </ul>
-<div className="core-guide-links"><a href="https://project-hami.io/docs/userguide/configure#container-environment">View continuous throttling configuration ↗</a></div>
+<div className="core-guide-links"><a target="_blank" rel="noopener noreferrer" href="https://project-hami.io/docs/userguide/configure#container-environment">View continuous throttling configuration ↗</a></div>
 </div>
 </div>
 </section>
@@ -151,7 +151,7 @@ resources:
 <p>Omit the{" "}<code>%</code>{" "}suffix.</p>
 </li>
 </ul>
-<div className="core-guide-links"><a href="https://project-hami.io/docs/userguide/volcano-vgpu/nvidia-gpu/how-to-use-volcano-vgpu#running-vgpu-jobs">View the Volcano job example ↗</a></div>
+<div className="core-guide-links"><a target="_blank" rel="noopener noreferrer" href="https://project-hami.io/docs/userguide/volcano-vgpu/nvidia-gpu/how-to-use-volcano-vgpu#running-vgpu-jobs">View the Volcano job example ↗</a></div>
 </div>
 </div>
 <div className="note core-runtime">
@@ -171,13 +171,13 @@ resources:
 <p>When{" "}<code>volcano.sh/vgpu-cores</code>{" "}is not specified, Volcano vGPU does not reserve GPU compute capacity by default.</p>
 </li>
 </ul>
-<div className="core-guide-links"><a href="https://project-hami.io/docs/userguide/configure#container-environment">View continuous throttling configuration ↗</a></div>
+<div className="core-guide-links"><a target="_blank" rel="noopener noreferrer" href="https://project-hami.io/docs/userguide/configure#container-environment">View continuous throttling configuration ↗</a></div>
 </div>
 </div>
 </section>
 <section id="kai-panel" role="tabpanel" aria-labelledby="kai-tab" tabIndex={0} hidden={true} inert={true}>
 <p className="unavailable">KAI does not support limiting GPU compute capacity</p>
-<div className="core-guide-links"><a href="https://project-hami.io/docs/userguide/kai-scheduler/how-to-use-kai-scheduler">View KAI GPU memory isolation configuration ↗</a></div>
+<div className="core-guide-links"><a target="_blank" rel="noopener noreferrer" href="https://project-hami.io/docs/userguide/kai-scheduler/how-to-use-kai-scheduler">View KAI GPU memory isolation configuration ↗</a></div>
 </section>
 </div>
 </div>

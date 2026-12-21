@@ -9,11 +9,7 @@ export default function YamlExample({ highlight, children }) {
   // MDX fenced code is passed as a pre element containing one code element.
   const fence = React.Children.only(children);
   const code = React.Children.only(fence.props.children).props.children.replace(/\n$/, "");
-  const field =
-    /(?:nvidia\.com\/gpu(?:mem(?:-percentage)?|cores)|volcano\.sh\/vgpu-(?:memory|cores)|gpu-memory|gpu-fraction): "?(\d+(?:\.\d+)?)/;
-  const match = code.match(field);
-  const start =
-    match && match[1] === highlight ? match.index + match[0].length - highlight.length : -1;
+  const start = highlight ? code.indexOf(highlight) : -1;
   const pre = useRef(null);
   const measure = useRef(null);
   const timer = useRef(null);
