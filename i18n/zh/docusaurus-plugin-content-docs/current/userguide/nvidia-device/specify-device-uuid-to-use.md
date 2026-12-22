@@ -6,6 +6,8 @@ hide_title: true
 hide_table_of_contents: true
 ---
 
+import DeviceTabs from '@site/src/components/GpuComparison/DeviceTabs';
+
 import GpuComparison, { YamlExample } from '@site/src/components/GpuComparison';
 
 <GpuComparison page="memory">
@@ -18,7 +20,7 @@ import GpuComparison, { YamlExample } from '@site/src/components/GpuComparison';
 <h2 id="capacity-title">指定设备</h2>
 <p className="intro">选择想使用的 GPU。</p>
 <div className="tabset">
-<div role="tablist" aria-label="指定设备 的部署方案"><button type="button" id="capacity-hami-tab" role="tab" aria-controls="capacity-hami-panel" aria-selected="true" tabIndex={0} aria-label="HAMi, 支持"><span className="tab-caption"><span className="tab-support-icon" aria-hidden="true"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="6" fill="currentColor" /><path d="m3.4 6.2 1.7 1.7 3.5-3.6" fill="none" stroke="var(--surface)" strokeWidth="1.5" /></svg></span><span className="tab-caption-text">HAMi</span></span></button><button type="button" id="capacity-dra-tab" role="tab" aria-controls="capacity-dra-panel" aria-selected="false" tabIndex={-1} aria-label="HAMi-DRA, 支持"><span className="tab-caption"><span className="tab-support-icon" aria-hidden="true"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="6" fill="currentColor" /><path d="m3.4 6.2 1.7 1.7 3.5-3.6" fill="none" stroke="var(--surface)" strokeWidth="1.5" /></svg></span><span className="tab-caption-text"><span>HAMi-</span><wbr /><span>DRA</span></span></span></button><button type="button" id="capacity-volcano-tab" role="tab" aria-controls="capacity-volcano-panel" aria-selected="false" tabIndex={-1} aria-label="Volcano vGPU, 支持"><span className="tab-caption"><span className="tab-support-icon" aria-hidden="true"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="6" fill="currentColor" /><path d="m3.4 6.2 1.7 1.7 3.5-3.6" fill="none" stroke="var(--surface)" strokeWidth="1.5" /></svg></span><span className="tab-caption-text"><span>Volcano</span>{" "}<span>vGPU</span></span></span></button><button type="button" id="capacity-kai-tab" role="tab" aria-controls="capacity-kai-panel" aria-selected="false" tabIndex={-1} aria-label="KAI, 不支持"><span className="tab-caption"><span className="tab-support-icon tab-support-icon--unsupported" aria-hidden="true"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.25" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M3 6h6" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg></span><span className="tab-caption-text">KAI</span></span></button></div>
+<DeviceTabs mode="capacity" label="指定设备 的部署方案" lang="zh" kaiStatus="unsupported" />
 <div data-panels="">
 <div id="capacity-hami-panel" role="tabpanel" aria-labelledby="capacity-hami-tab" tabIndex={0} aria-describedby="capacity-hami-rules">
 <div className="example-header">
@@ -77,7 +79,7 @@ metadata:
 </div>
 </div>
 </div>
-<div id="capacity-volcano-panel" role="tabpanel" aria-labelledby="capacity-volcano-tab" tabIndex={0} aria-describedby="capacity-volcano-rules" hidden={true}>
+<div id="capacity-volcano-panel" role="tabpanel" aria-labelledby="capacity-volcano-tab" tabIndex={0} aria-describedby="capacity-volcano-rules capacity-volcano-requirements" hidden={true}>
 <div className="example-header">
 <p className="example">例如，使用 <strong>指定 GPU</strong></p>
 </div>
@@ -103,8 +105,19 @@ metadata:
 </ul>
 </div>
 </div>
+<div className="note core-runtime">
+<div id="capacity-volcano-requirements">
+<strong>使用条件</strong>
+<ul className="rule-list">
+<li>
+<p>需要 Volcano v1.16.0 及以上。</p>
+</li>
+</ul>
+<a href="https://github.com/volcano-sh/volcano/blob/master/docs/user-guide/how_to_use_volcano_vgpu.md#selecting-vgpu-devices-by-uuid" target="_blank" rel="noopener noreferrer">查看 Volcano 按 UUID 选卡文档 ↗</a>
 </div>
-<div id="capacity-kai-panel" role="tabpanel" aria-labelledby="capacity-kai-tab" tabIndex={0} hidden={true} className="message-panel">
+</div>
+</div>
+<div id="capacity-kai-panel" role="tabpanel" aria-labelledby="capacity-kai-tab" tabIndex={0} hidden={true}>
 <p className="unavailable">KAI 不支持按 GPU UUID 指定设备。</p>
 </div>
 </div>
@@ -114,7 +127,7 @@ metadata:
 <h2 id="percentage-title">排除设备</h2>
 <p className="intro">排除不想使用的 GPU。</p>
 <div className="tabset">
-<div role="tablist" aria-label="排除设备 的部署方案"><button type="button" id="percentage-hami-tab" role="tab" aria-controls="percentage-hami-panel" aria-selected="true" tabIndex={0} aria-label="HAMi, 支持"><span className="tab-caption"><span className="tab-support-icon" aria-hidden="true"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="6" fill="currentColor" /><path d="m3.4 6.2 1.7 1.7 3.5-3.6" fill="none" stroke="var(--surface)" strokeWidth="1.5" /></svg></span><span className="tab-caption-text">HAMi</span></span></button><button type="button" id="percentage-dra-tab" role="tab" aria-controls="percentage-dra-panel" aria-selected="false" tabIndex={-1} aria-label="HAMi-DRA, 支持"><span className="tab-caption"><span className="tab-support-icon" aria-hidden="true"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="6" fill="currentColor" /><path d="m3.4 6.2 1.7 1.7 3.5-3.6" fill="none" stroke="var(--surface)" strokeWidth="1.5" /></svg></span><span className="tab-caption-text"><span>HAMi-</span><wbr /><span>DRA</span></span></span></button><button type="button" id="percentage-volcano-tab" role="tab" aria-controls="percentage-volcano-panel" aria-selected="false" tabIndex={-1} aria-label="Volcano vGPU, 支持"><span className="tab-caption"><span className="tab-support-icon" aria-hidden="true"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="6" fill="currentColor" /><path d="m3.4 6.2 1.7 1.7 3.5-3.6" fill="none" stroke="var(--surface)" strokeWidth="1.5" /></svg></span><span className="tab-caption-text"><span>Volcano</span>{" "}<span>vGPU</span></span></span></button><button type="button" id="percentage-kai-tab" role="tab" aria-controls="percentage-kai-panel" aria-selected="false" tabIndex={-1} aria-label="KAI, 不支持"><span className="tab-caption"><span className="tab-support-icon tab-support-icon--unsupported" aria-hidden="true"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.25" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M3 6h6" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg></span><span className="tab-caption-text">KAI</span></span></button></div>
+<DeviceTabs mode="percentage" label="排除设备 的部署方案" lang="zh" kaiStatus="unsupported" />
 <div data-panels="">
 <div id="percentage-hami-panel" role="tabpanel" aria-labelledby="percentage-hami-tab" tabIndex={0} aria-describedby="percentage-hami-rules">
 <div className="example-header">
@@ -173,7 +186,7 @@ metadata:
 </div>
 </div>
 </div>
-<div id="percentage-volcano-panel" role="tabpanel" aria-labelledby="percentage-volcano-tab" tabIndex={0} aria-describedby="percentage-volcano-rules" hidden={true}>
+<div id="percentage-volcano-panel" role="tabpanel" aria-labelledby="percentage-volcano-tab" tabIndex={0} aria-describedby="percentage-volcano-rules percentage-volcano-requirements" hidden={true}>
 <div className="example-header">
 <p className="example">例如，排除 <strong>指定 GPU</strong></p>
 </div>
@@ -199,8 +212,19 @@ metadata:
 </ul>
 </div>
 </div>
+<div className="note core-runtime">
+<div id="percentage-volcano-requirements">
+<strong>使用条件</strong>
+<ul className="rule-list">
+<li>
+<p>需要 Volcano v1.16.0 及以上。</p>
+</li>
+</ul>
+<a href="https://github.com/volcano-sh/volcano/blob/master/docs/user-guide/how_to_use_volcano_vgpu.md#selecting-vgpu-devices-by-uuid" target="_blank" rel="noopener noreferrer">查看 Volcano 按 UUID 选卡文档 ↗</a>
 </div>
-<div id="percentage-kai-panel" role="tabpanel" aria-labelledby="percentage-kai-tab" tabIndex={0} hidden={true} className="message-panel">
+</div>
+</div>
+<div id="percentage-kai-panel" role="tabpanel" aria-labelledby="percentage-kai-tab" tabIndex={0} hidden={true}>
 <p className="unavailable">KAI 不支持按 GPU UUID 排除设备。</p>
 </div>
 </div>

@@ -515,7 +515,7 @@ html[data-theme="dark"] .plan-b-preview pre .example-value {
 }
 
 .plan-b-preview .tab-support-icon--partial {
-  color: #946000;
+  color: var(--muted);
 }
 [data-theme="dark"] .plan-b-preview .tab-support-icon--partial {
   color: var(--warning);
