@@ -66,7 +66,7 @@ resources:
 <p>未填写{" "}<code>nvidia.com/gpucores</code>{" "}时，HAMi 默认不预留 GPU 算力。</p>
 </li>
 </ul>
-<div className="core-guide-links"><a href="https://project-hami.io/zh/docs/userguide/configure#container-environment">查看持续限流配置 ↗</a></div>
+<div className="core-guide-links"><a target="_blank" rel="noopener noreferrer" href="https://project-hami.io/zh/docs/userguide/configure#container-environment">查看持续限流配置 ↗</a></div>
 </div>
 </div>
 </section>
@@ -99,7 +99,7 @@ resources:
 <p>省略{" "}<code>%</code>{" "}后缀。</p>
 </li>
 </ul>
-<div className="core-guide-links"><a href="https://project-hami.io/zh/docs/installation/how-to-use-hami-dra#deviceplugin-兼容模式">查看 DRA 兼容模式 ↗</a></div>
+<div className="core-guide-links"><a target="_blank" rel="noopener noreferrer" href="https://project-hami.io/zh/docs/installation/how-to-use-hami-dra#deviceplugin-兼容模式">查看 DRA 兼容模式 ↗</a></div>
 </div>
 </div>
 <div className="note core-runtime">
@@ -119,7 +119,7 @@ resources:
 <p>未填写{" "}<code>nvidia.com/gpucores</code>{" "}时，HAMi-DRA 兼容模式默认预留整张 GPU 的算力。</p>
 </li>
 </ul>
-<div className="core-guide-links"><a href="https://project-hami.io/zh/docs/userguide/configure#container-environment">查看持续限流配置 ↗</a></div>
+<div className="core-guide-links"><a target="_blank" rel="noopener noreferrer" href="https://project-hami.io/zh/docs/userguide/configure#container-environment">查看持续限流配置 ↗</a></div>
 </div>
 </div>
 </section>
@@ -152,7 +152,7 @@ resources:
 <p>省略{" "}<code>%</code>{" "}后缀。</p>
 </li>
 </ul>
-<div className="core-guide-links"><a href="https://project-hami.io/zh/docs/userguide/volcano-vgpu/nvidia-gpu/how-to-use-volcano-vgpu#运行-vgpu-作业">查看 Volcano 作业示例 ↗</a></div>
+<div className="core-guide-links"><a target="_blank" rel="noopener noreferrer" href="https://project-hami.io/zh/docs/userguide/volcano-vgpu/nvidia-gpu/how-to-use-volcano-vgpu#运行-vgpu-作业">查看 Volcano 作业示例 ↗</a></div>
 </div>
 </div>
 <div className="note core-runtime">
@@ -172,13 +172,13 @@ resources:
 <p>未填写{" "}<code>volcano.sh/vgpu-cores</code>{" "}时，Volcano vGPU 默认不预留 GPU 算力。</p>
 </li>
 </ul>
-<div className="core-guide-links"><a href="https://project-hami.io/zh/docs/userguide/configure#container-environment">查看持续限流配置 ↗</a></div>
+<div className="core-guide-links"><a target="_blank" rel="noopener noreferrer" href="https://project-hami.io/zh/docs/userguide/configure#container-environment">查看持续限流配置 ↗</a></div>
 </div>
 </div>
 </section>
 <section id="kai-panel" role="tabpanel" aria-labelledby="kai-tab" tabIndex={0} hidden={true} inert={true}>
 <p className="unavailable">KAI 不支持限制 GPU 算力</p>
-<div className="core-guide-links"><a href="https://project-hami.io/zh/docs/userguide/kai-scheduler/how-to-use-kai-scheduler">查看 KAI 显存隔离配置 ↗</a></div>
+<div className="core-guide-links"><a target="_blank" rel="noopener noreferrer" href="https://project-hami.io/zh/docs/userguide/kai-scheduler/how-to-use-kai-scheduler">查看 KAI 显存隔离配置 ↗</a></div>
 </section>
 </div>
 </div>

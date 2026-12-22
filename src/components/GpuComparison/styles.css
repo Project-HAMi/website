@@ -513,3 +513,10 @@ html[data-theme="dark"] .plan-b-preview pre .example-value {
 .plan-b-preview [role="tabpanel"] > .comparison-yaml + .note {
   margin-top: 32px;
 }
+
+.plan-b-preview .tab-support-icon--partial {
+  color: var(--muted);
+}
+[data-theme="dark"] .plan-b-preview .tab-support-icon--partial {
+  color: var(--warning);
+}
