@@ -555,7 +555,6 @@
 @media (max-width: 1240px) {
   .heroContent {
     grid-template-columns: minmax(0, 42%) minmax(0, 58%);
-    gap: var(--hami-space-24);
   }
 
   .ecoLogoGrid {
