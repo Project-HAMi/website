@@ -553,6 +553,10 @@
 }
 
 @media (max-width: 1240px) {
+  .heroContent {
+    grid-template-columns: minmax(0, 42%) minmax(0, 58%);
+  }
+
   .ecoLogoGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
