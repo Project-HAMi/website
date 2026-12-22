@@ -1,24 +1,10 @@
 import React from "react";
 
 const schemes = [
-  ["hami", "HAMi", "HAMi"],
-  [
-    "dra",
-    "HAMi-DRA",
-    <>
-      <span>HAMi-</span>
-      <wbr />
-      <span>DRA</span>
-    </>,
-  ],
-  [
-    "volcano",
-    "Volcano vGPU",
-    <>
-      <span>Volcano</span> <span>vGPU</span>
-    </>,
-  ],
-  ["kai", "KAI", "KAI"],
+  ["hami", "HAMi"],
+  ["dra", "HAMi-DRA"],
+  ["volcano", "Volcano vGPU"],
+  ["kai", "KAI"],
 ];
 const labels = {
   zh: { supported: "支持", partial: "有限支持", unsupported: "不支持" },
@@ -61,11 +47,12 @@ function SupportIcon({ status }) {
   );
 }
 
-export default function DeviceTabs({ mode, label, lang, kaiStatus }) {
+export default function DeviceTabs({ mode, label, lang, volcanoStatus, kaiStatus }) {
+  const statuses = { volcano: volcanoStatus, kai: kaiStatus };
   return (
     <div role="tablist" aria-label={label}>
-      {schemes.map(([key, name, caption]) => {
-        const status = key === "kai" ? kaiStatus : "supported";
+      {schemes.map(([key, name]) => {
+        const status = statuses[key] ?? "supported";
         const id = `${mode}-${key}`;
         const selected = key === "hami";
         return (
@@ -81,7 +68,7 @@ export default function DeviceTabs({ mode, label, lang, kaiStatus }) {
           >
             <span className="tab-caption">
               <SupportIcon status={status} />
-              <span className="tab-caption-text">{caption}</span>
+              <span className="tab-caption-text">{name}</span>
             </span>
           </button>
         );

@@ -103,14 +103,6 @@ export const VENDOR_FEATURES = {
     volcano: VOLCANO_NO,
     kai: KAI_NO,
   },
-  amdMemPercent: {
-    title: { en: "AMD GPU memory by percentage", zh: "按百分比分配 AMD GPU 显存" },
-    short: { en: "By percent", zh: "按百分比" },
-    hami: { status: "yes", use: "amd.com/gpumem-percentage" },
-    dra: { status: "yes", use: "amd.com/gpumem-percentage", guide: AMD_DRA },
-    volcano: VOLCANO_NO,
-    kai: KAI_NO,
-  },
   amdCores: {
     title: { en: "AMD GPU compute units", zh: "分配 AMD GPU 计算单元" },
     short: CORES,
