@@ -1,5 +1,11 @@
 const caseStudiesData = [
   {
+    name: "iFLYTEK",
+    logo: "/img/contributors/iflytek-zh.svg",
+    publishedAt: "2026-12-21",
+    url: "https://www.cncf.io/case-studies/iflytek/",
+  },
+  {
     name: "Bank of Ningbo",
     nameZh: "宁波银行",
     logo: "/img/adopters/bank-of-ningbo.png",
