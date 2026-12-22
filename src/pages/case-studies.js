@@ -65,14 +65,16 @@ export default function CaseStudiesPage() {
                     displayName
                   )}
                 </h2>
-                <p className={styles.summary}>{t(item.summary)}</p>
-                <p className={styles.metric}>{t(item.metric)}</p>
+                {item.summary && <p className={styles.summary}>{t(item.summary)}</p>}
+                {item.metric && <p className={styles.metric}>{t(item.metric)}</p>}
 
-                <ul className={styles.highlightList}>
-                  {item.highlights.map((point, idx) => (
-                    <li key={`${item.name}-highlight-${idx}`}>{t(point)}</li>
-                  ))}
-                </ul>
+                {item.highlights && (
+                  <ul className={styles.highlightList}>
+                    {item.highlights.map((point, idx) => (
+                      <li key={`${item.name}-highlight-${idx}`}>{t(point)}</li>
+                    ))}
+                  </ul>
+                )}
 
                 <div className={styles.footer}>
                   <a
