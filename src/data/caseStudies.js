@@ -1,8 +1,32 @@
 const caseStudiesData = [
   {
     name: "iFLYTEK",
+    nameZh: "科大讯飞",
+    website: "https://www.iflytek.com",
     logo: "/img/contributors/iflytek-zh.svg",
     publishedAt: "2026-12-21",
+    metric: {
+      en: "4 workload categories on one shared AI platform",
+      zh: "一个共享 AI 平台承载 4 类工作负载",
+    },
+    summary: {
+      en: "iFLYTEK built a shared AI platform on Kubernetes for data processing, model training, inference, and R&D. Volcano schedules workloads, and HAMi-core controls how much GPU memory and compute each workload uses on shared GPUs.",
+      zh: "科大讯飞基于 Kubernetes 搭建共享 AI 平台，承载数据处理、模型训练、推理和研发任务。Volcano 负责工作负载调度，HAMi-core 控制各工作负载在共享 GPU 上使用的显存和算力。",
+    },
+    highlights: [
+      {
+        en: "Dedicated and shared queues provide resource guarantees while letting workloads borrow idle capacity that can be reclaimed when needed.",
+        zh: "专用队列和共享队列提供资源保障，工作负载可以借用空闲资源，平台可按策略收回。",
+      },
+      {
+        en: "Existing Airflow and Spark workflows keep their orchestration interfaces while running workloads on the shared platform.",
+        zh: "现有 Airflow 和 Spark 工作流保留原有编排入口，底层任务在共享平台上运行。",
+      },
+      {
+        en: "Existing NVIDIA T4 and A30 GPUs join the shared pool for research workloads, with fine-grained GPU memory and compute quotas.",
+        zh: "现有 NVIDIA T4 和 A30 GPU 纳入共享资源池，通过细粒度的显存和算力配额支持研发任务。",
+      },
+    ],
     url: "https://www.cncf.io/case-studies/iflytek/",
   },
   {
