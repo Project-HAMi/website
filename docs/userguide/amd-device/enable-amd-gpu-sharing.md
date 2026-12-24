@@ -85,7 +85,7 @@ spec:
 More examples:
 
 - [Allocate a whole GPU](./examples/default-use.md)
-- [Allocate device memory](./examples/use-memory.md) and [by percentage](./examples/use-memory-percentage.md)
+- [Allocate device memory](./examples/use-memory.md)
 - [Allocate device cores and memory](./examples/allocate-core-and-memory.md)
 - Pick or avoid a GPU type with `amd.com/use-gputype` and `amd.com/nouse-gputype`: [use](./examples/specify-card-type-to-use.md), [avoid](./examples/specify-card-type-not-use.md)
 - Pick or avoid a GPU by UUID with `amd.com/use-gpu-uuid` and `amd.com/nouse-gpu-uuid`: [use](./examples/specify-uuid-to-use.md), [avoid](./examples/specify-uuid-not-use.md)

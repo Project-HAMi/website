@@ -86,7 +86,7 @@ spec:
 更多示例：
 
 - [分配整张 GPU](./examples/default-use.md)
-- [分配设备显存](./examples/use-memory.md)和[按百分比分配](./examples/use-memory-percentage.md)
+- [分配设备显存](./examples/use-memory.md)
 - [分配设备核心和显存](./examples/allocate-core-and-memory.md)
 - 用 `amd.com/use-gputype` 和 `amd.com/nouse-gputype` 选择或避开某种 GPU 类型：[选择](./examples/specify-card-type-to-use.md)、[避开](./examples/specify-card-type-not-use.md)
 - 用 `amd.com/use-gpu-uuid` 和 `amd.com/nouse-gpu-uuid` 按 UUID 选择或避开 GPU：[选择](./examples/specify-uuid-to-use.md)、[避开](./examples/specify-uuid-not-use.md)
