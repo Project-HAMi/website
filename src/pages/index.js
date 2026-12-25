@@ -26,6 +26,7 @@ import ContributorsList from "../components/contributorsList";
 import LogoWall from "../components/logoWall";
 import BeforeAfterComparison from "../components/BeforeAfterComparison";
 import RuntimeComparison from "../components/RuntimeComparison";
+import HeroCarousel from "../components/HeroCarousel";
 import adoptersData from "../data/adopters.json";
 import ecosystemData from "../data/ecosystem.json";
 import technicalPartnersData from "../data/technicalPartners";
@@ -324,7 +325,7 @@ export default function Home() {
                   </Link>
                 </div>
               </div>
-              <div className={styles.heroVisual}>
+              <HeroCarousel className={styles.heroVisual}>
                 <div
                   className={styles.ecosystemDiagram}
                   role="img"
@@ -482,7 +483,7 @@ export default function Home() {
                     </section>
                   </div>
                 </div>
-              </div>
+              </HeroCarousel>
             </div>
           </div>
         </section>

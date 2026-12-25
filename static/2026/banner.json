@@ -1,0 +1,20 @@
+{
+  "en": {
+    "href": "/2026/",
+    "title": "2026",
+    "name": "Yearbook",
+    "eyebrow": "HAMi Community",
+    "cta": "Read the yearbook",
+    "image": "/2026/mascot.png",
+    "photos": ["/2026/shot-18.webp", "/2026/shot-74.webp"]
+  },
+  "zh": {
+    "href": "/2026/zh.html",
+    "title": "2026",
+    "name": "社区年鉴",
+    "eyebrow": "HAMi 社区",
+    "cta": "翻阅年鉴",
+    "image": "/2026/mascot.png",
+    "photos": ["/2026/shot-18.webp", "/2026/shot-74.webp"]
+  }
+}

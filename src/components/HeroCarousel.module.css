@@ -1,0 +1,206 @@
+.carousel {
+  position: relative;
+  width: 100%;
+  max-width: 760px;
+  justify-self: end;
+  container-type: inline-size;
+}
+
+.slide,
+.banner {
+  transition: opacity 350ms ease;
+}
+
+.slide[inert],
+.banner[inert] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.banner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 43% 57%;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(53, 227, 123, 0.32);
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 90% 25%, rgba(16, 208, 93, 0.28), transparent 70%),
+    linear-gradient(145deg, #171e27, #0b0f14);
+}
+
+.banner,
+.banner:hover {
+  color: #f5f7fa;
+  text-decoration: none;
+}
+
+.copy {
+  padding-left: 6cqi;
+}
+
+.eyebrow {
+  font-size: clamp(0.8rem, 2.1cqi, 1rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.copy h2 {
+  font-size: 7.4cqi;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  margin: 2.2cqi 0 4.2cqi;
+  color: inherit;
+}
+
+.copy h2 span {
+  display: block;
+  font-size: 10.5cqi;
+  color: #35e37b;
+}
+
+.copy svg {
+  margin-left: 6px;
+}
+
+.art {
+  position: relative;
+  width: 95%;
+  aspect-ratio: 1.12;
+}
+
+.photo {
+  position: absolute;
+  width: 69%;
+  border: 4px solid #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.26);
+}
+
+.photo:first-child {
+  top: 3%;
+  left: 2%;
+  transform: rotate(-7deg);
+}
+
+.photo:nth-child(2) {
+  bottom: 3%;
+  right: 1%;
+  transform: rotate(5deg);
+}
+
+.mascot {
+  position: absolute;
+  width: 28%;
+  left: 1%;
+  bottom: 1%;
+}
+
+.mascot:only-child {
+  inset: 0;
+  margin: auto;
+  width: 70%;
+}
+
+.controls {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+}
+
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  color: #f5f7fa;
+  background: transparent;
+  cursor: pointer;
+}
+
+.controls button::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.48;
+}
+
+.controls button:hover::before {
+  opacity: 0.85;
+}
+
+.controls button[aria-current="true"]::before {
+  background: #10d05d;
+  opacity: 1;
+  transform: scale(1.25);
+}
+
+.controls button:focus-visible,
+.banner:focus-visible {
+  outline: 2px solid #35e37b;
+  outline-offset: -2px;
+}
+
+@media (max-width: 996px) {
+  .carousel {
+    justify-self: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .carousel {
+    margin-bottom: 24px;
+  }
+}
+
+@container (min-width: 505px) and (max-width: 600px) {
+  .copy :global(.button) {
+    padding-inline: 12px;
+  }
+}
+
+@container (max-width: 504px) {
+  .banner {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    align-content: center;
+    gap: 6cqi;
+    text-align: center;
+    border-radius: 14px;
+  }
+
+  .copy {
+    padding: 0;
+  }
+
+  .copy h2 {
+    font-size: 10cqi;
+    margin: 3cqi 0 5cqi;
+  }
+
+  .copy h2 span {
+    display: inline;
+    font-size: inherit;
+  }
+
+  .art {
+    width: 78%;
+    max-width: 292px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .banner {
+    transition: none;
+  }
+}
