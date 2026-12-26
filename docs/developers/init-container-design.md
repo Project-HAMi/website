@@ -2,13 +2,13 @@
 title: Init Container GPU Resource Accounting
 ---
 
-The regular init-container changes described here were implemented in [HAMi PR #1773](https://github.com/Project-HAMi/HAMi/pull/1773) and are included in v2.10.0. The problem descriptions and Before examples describe the earlier behavior. Memory amounts such as 20Gi below describe capacity, not literal values for HAMi extended-resource fields.
+[HAMi PR #1773](https://github.com/Project-HAMi/HAMi/pull/1773) introduced peak GPU accounting for regular init containers in v2.10.0. [HAMi PR #3880](https://github.com/Project-HAMi/HAMi/pull/3880) changed how long HAMi keeps that reservation. The examples use values such as 20Gi to describe capacity. HAMi extended-resource fields take numeric values in the units defined by the device plugin.
 
 ## Problem Summary
 
 Before PR #1773, HAMi accounted for regular init containers and app containers as if they ran concurrently. But Kubernetes runs the init container sequentially to completion before any app container starts, so init and app containers never execute at the same time.
 
-Note: This design covers init and app containers only. Native sidecar accounting is covered separately by [PR #2723](https://github.com/Project-HAMi/HAMi/pull/2723), which is not included in v2.10.0.
+For init containers with `restartPolicy: Always`, see [Sidecar Container GPU Resource Accounting](./sidecar-container-design.md).
 
 ## Problems Before PR #1773
 
@@ -55,19 +55,19 @@ Think of a pod like a kitchen: one chef (the **init container**) preps ingredien
 
 ![Init and app containers never overlap](/img/docs/common/developers/init-container-design/timeline-init-vs-app.svg)
 
-So the correct formula for a pod's GPU footprint at any instant is:
+HAMi compares the largest regular init request with the sum of the app requests to determine how much capacity to reserve.
 
 ```
 effective = max( sum(app container requests), max(single init container request) )
 ```
 
-## Design Implemented by PR #1773
+## GPU Resource Accounting
 
 Applying this formula consistently for all resource dimensions (GPU count, memory, cores, and per-device UUID; a multi-GPU pod where init and app containers land on different physical devices must not have usage on those devices merged):
 
 - **Admission quota check** computes this effective value and checks it against namespace quota.
 - **Scheduler fit & scoring** evaluates init containers independently against a fresh copy of node state, app containers cumulatively against a separate copy, then merges per device UUID via the same `max()`.
-- **Usage recording** stores this effective value per device instead of the raw per-container sum, and automatically shrinks it to app-containers-only once a pod's init containers are confirmed finished via `pod.Status`, never before.
+- **Usage recording** stores the peak for each resource on each device. The scheduler uses these reservations to determine how much capacity remains for other pods.
 
 Pod annotations are untouched, the device plugin still needs the full per-container device list to know which physical GPU each container uses. Only accounting changes.
 
@@ -84,21 +84,21 @@ Assume a GPU cluster with one node, `node1`, with a single 24Gi GPU, and a names
 #### Case 2, A pod that fits is no longer wrongly rejected
 
 - **Node state:** empty, 24Gi available.
-- **Pod request:** init 20Gi, app 10Gi.
+- **Pod request:** the init container `convert-weights` requests 20Gi and the app container `server` requests 10Gi.
 - **Before:** rejected, "0 nodes fit", scheduler required `20+10=30Gi`.
 - **After:** scheduled, effective usage `max(10,20)=20Gi`, 4Gi headroom.
 
-#### Case 3, Recorded usage matches reality
+#### Case 3, The scheduler records the peak
 
-- **Node state:** pod from Story 2 bound and running.
+- **Node state:** the pod from Case 2 is bound and running.
 - **Before:** recorded `Used = 30Gi`, exceeds the node's entire capacity.
-- **After:** recorded `Used = 20Gi`, matches the real peak.
+- **After:** recorded `Used = 20Gi`, the larger of the two requests.
 
-#### Case 4, Usage shrinks once the init container finishes
+#### Case 4, A second pod requests 12Gi after initialization
 
-- **New pod request:** 12Gi, submitted while `model-warmup` is running.
-- **Before:** denied forever, recorded usage never learns the init container finished, stays at 30Gi.
-- **After:** once `convert-weights` is confirmed `Terminated`, recorded usage drops to 10Gi; `24-10=14Gi` free → the 12Gi pod is scheduled.
+The `convert-weights` container from Case 2 exits successfully. While `server` runs, another pod requests 12Gi on the same GPU.
+
+HAMi still reserves 20Gi for the first pod. Only `24 - 20 = 4Gi` is available, so the second pod cannot fit on this GPU. If the sandbox restarts, `convert-weights` can run again without competing with the second pod for that memory.
 
 ![Wrong math versus right math](/img/docs/common/developers/init-container-design/before-after-math.svg)
 
@@ -144,74 +144,22 @@ Before storing usage, collapse the raw per-container `PodDevices` into an accoun
 collapsed = CollapseInitContainerUsage(pod, podDevices)
 ```
 
-Passed to `PodManager.AddPod` / `QuotaManager.AddUsage`, never the raw structure.
+HAMi uses the collapsed values for node capacity and quota accounting. The device plugin still needs the original allocation for each container.
 
-**On every pod update:**
+If the device allocation changes, `syncAllocationLocked` reads the updated annotations and calls `CollapseInitContainerUsage` again. `ReplacePodDevices` returns the previous allocation so that `ReplaceUsage` can update the quota using the old and new values.
 
-1. Decode annotations to recover each container's device UUID.
-2. Classify each container init/app using `pod.Spec`.
-3. Re-apply `CollapseInitContainerUsage` (or `AppContainersOnly` once confirmed done).
-4. Apply only the **delta** between old and new stored value.
+### How long HAMi reserves the peak
 
-**On deletion**, `TakeAndDeletePod` returns exactly the currently-stored (possibly already-shrunk) value, and `RmUsage` subtracts exactly that, add and remove always operate on the same number, so there's no drift.
+HAMi holds the peak reservation until the pod reaches `Succeeded` or `Failed`, or the pod is deleted. A successful init exit, a retry after a failed init, and a pod sandbox restart all leave the reservation in place.
 
-### Shrink on Init Container Completion
+![HAMi keeps 20Gi reserved while the app uses 10Gi and releases it when the pod terminates or is deleted](/img/docs/common/developers/init-container-design/pod-lifecycle-journey-next.svg)
 
-![The journey of one pod](/img/docs/common/developers/init-container-design/pod-lifecycle-journey.svg)
+The kubelet can run a completed init container again when it recreates the pod sandbox. In Case 4, admitting the second pod would bring demand to `20 + 12 = 32Gi` during that rerun, exceeding the GPU's 24Gi capacity.
 
-**Condition:** every init container has `Status.Terminated` set (finished, regardless of exit code), checked on every reconcile against current object state, not gated on observing any particular `Phase` value. `Phase == Running` is not required, since it was found to be unreliable (does not consistently appear before `Succeeded`).
-
-Two actions (shrink) and one no‑op (hold) once every init container has terminated:
-
-- **Pod reaches a terminal phase (`Succeeded` or `Failed`):** every container in the pod, init and app, has finished. Usage shrinks to zero regardless of exit codes, since nothing in the pod is using GPU anymore. Unlike `Running`, `Succeeded`/`Failed` are true terminal states with no further transitions, so `Phase` is safe to use here.
-- **All init containers exited `ExitCode: 0`, pod not yet terminal:** app containers have started or are starting → shrink to app-containers-only usage.
-- **Any init container exited non-zero, pod not yet terminal:** pod may still restart (depending on restartPolicy). It still holds its allocated GPU devices, so usage is not shrunk at this point. The pod will either restart and eventually succeed, or be terminated permanently (phase → Failed), which will then trigger a shrink.
-
-```
-for each uuid:
-if pod.Status.Phase in (Succeeded, Failed):
-    new_usage[uuid] = 0
-else if all init containers terminated with ExitCode == 0:
-    new_usage[uuid] = sum of app-container usage values on uuid only
-                      (the same per-container fields, e.g. Usedmem,
-                      that AddUsage/getNodesUsage already collapse;
-                      not raw requests)
-else :
-   // No shrink. Init containers are still running, or one failed and the pod hasn't ended yet.
-   //
-   // Gap: if an earlier init container already succeeded, we still hold its memory until the whole pod ends, it's not released early.
-   //
-   // TODO(future): release memory as each init container finishes, not just at the end. Track which init container index last succeeded
-   // (they run in order), and only count what's left after that.
-        continue
-
-delta[uuid] = new_usage[uuid] - old_usage[uuid]
-apply delta[uuid] to QuotaManager and PodManager
-```
-
-Requests stay the basis for admission and scheduling decisions above; once a pod is running, the recorded value, the number quota and node-capacity accounting compare against, is always derived from the same usage fields `AddUsage`/`getNodesUsage` already track. `CollapseInitContainerUsage` only establishes that value when the pod is added, and the shrink then replaces it, so the stored value is deliberately not the one the pod started with. What holds instead is that add and remove stay symmetric: an update applies only the delta between the new and the current stored value, and deletion subtracts exactly the value stored at that moment, shrunk or not.
-
-Only ever runs **after** `pod.Status` confirms completion.
-
-**Idempotency:** `PodManager` stores one boolean per pod, `initContainerResourceReleased` (default `false`), guarding only the init-container shrink step:
-
-```
-if all initContainers terminated with ExitCode == 0 and !initContainerResourceReleased:
-    shrink usage to app-containers-only
-    initContainerResourceReleased = true
-```
-
-**Known gap:** nothing clears `initContainerResourceReleased` back to `false`. If the kubelet reruns a pod's init containers after a sandbox restart while the same Pod UID stays cached, usage remains shrunk to app-only for the duration of that new init cycle, under-accounting the init container's GPU usage. Fixing this needs the flag to reset, and init-inclusive usage to be restored, at the start of a new regular-init cycle, not on an ordinary app-container or sidecar restart. This is not yet implemented.
-
-The terminal-phase release is not persisted as a separate state, it's recomputed on every reconcile directly from `pod.Status.Phase`:
-
-```
-if pod.Status.Phase in (Succeeded, Failed):
-    usage = 0
-```
+On a terminal update or deletion, `TakeAndDeletePod` removes the cached entry. If it returns an entry, `RmUsage` subtracts the recorded allocation from quota usage. A later delete event finds no entry to subtract a second time.
 
 ## Interaction with Kubernetes ResourceQuota
 
-If the namespace has a `ResourceQuota` (like `requests.nvidia.com/gpumem`), the built-in `ResourceQuota` validating admission controller evaluates it after HAMi's mutating webhook has already run and mutated or rejected the pod, and before any scheduler sees it. It uses the same formula `max(sum(app), max(init))`, but it charges this value only once, when the pod is created, and it keeps the charge while the pod is non-terminal (released once the pod reaches `Succeeded`/`Failed` or is deleted). It does not react when init containers finish, so the shrink in this design only frees capacity inside HAMi. The `ResourceQuota` charge is not released at that point.
+For a pod with regular init containers and apps, Kubernetes uses the same `max(sum(app), max(init))` rule for each requested resource. The namespace quota still includes the peak after initialization.
 
-Because of this, the same pods can run fine without a quota but fail when a quota is set. Example: quota is 10000. Pod A (init 8000, app 5000) is charged 8000 for as long as it stays non-terminal, even after its init container exits. Pod B (effective 5000) gets rejected for exceeding the quota before the HAMi scheduler filter sees it. The HAMi mutating webhook has already run. This is normal Kubernetes behavior and HAMi cannot change it.
+For example, suppose the quota for `requests.nvidia.com/gpumem` is 10000. Pod A requests 8000 for initialization and 5000 for the app. Once the app starts, Pod A still counts as 8000, leaving 2000. Pod B needs 5000, so it exceeds the quota even if the node has enough free memory.
