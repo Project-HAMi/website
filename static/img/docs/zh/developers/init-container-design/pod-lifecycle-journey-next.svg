@@ -1,0 +1,51 @@
+<svg role="img" aria-labelledby="title description" viewBox="0 0 1100 300" xmlns="http://www.w3.org/2000/svg">
+  <title id="title">一个 Pod 的 GPU 显存预留</title>
+  <desc id="description">Pod 进入 Succeeded 或 Failed 阶段，或被删除时，HAMi 才释放 20Gi 的预留。</desc>
+  <rect width="1100" height="300" fill="#f5f8fb" rx="16"/>
+  <text x="550" y="48" font-family="'Space Grotesk', 'Avenir Next', 'Segoe UI', sans-serif" font-size="24" font-weight="bold" fill="#15324d" text-anchor="middle">一个 Pod 的 GPU 显存预留</text>
+
+  <defs>
+    <marker id="arrow2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#15324d"/>
+    </marker>
+  </defs>
+  <g stroke="#15324d" stroke-width="2" fill="none" marker-end="url(#arrow2)">
+    <line x1="180" y1="152" x2="200" y2="152"/>
+    <line x1="360" y1="152" x2="380" y2="152"/>
+    <line x1="540" y1="152" x2="560" y2="152"/>
+    <line x1="720" y1="152" x2="740" y2="152"/>
+    <line x1="900" y1="152" x2="920" y2="152"/>
+  </g>
+
+  <rect x="20" y="90" width="160" height="124" rx="12" fill="#ffffff" stroke="#4f6378" stroke-width="2"/>
+  <text x="100" y="123" font-family="'Source Sans 3', 'Noto Sans', 'Segoe UI', sans-serif" font-size="13" fill="#15202b" font-weight="bold" text-anchor="middle">1. 创建 Pod</text>
+  <text x="100" y="155" font-family="'Source Sans 3', 'Noto Sans', 'Segoe UI', sans-serif" font-size="13" fill="#15202b" text-anchor="middle">init 请求 20Gi</text>
+  <text x="100" y="184" font-family="'Source Sans 3', 'Noto Sans', 'Segoe UI', sans-serif" font-size="14" fill="#15202b" text-anchor="middle">应用请求 10Gi</text>
+
+  <rect x="200" y="90" width="160" height="124" rx="12" fill="#dbeafe" stroke="#1a5fb4" stroke-width="2"/>
+  <text x="280" y="123" font-family="'Source Sans 3', 'Noto Sans', 'Segoe UI', sans-serif" font-size="13" fill="#1e3a5f" font-weight="bold" text-anchor="middle">2. 调度完成</text>
+  <text x="280" y="155" font-family="'Source Sans 3', 'Noto Sans', 'Segoe UI', sans-serif" font-size="13" fill="#1e3a5f" text-anchor="middle">取两者的较大值</text>
+  <text x="280" y="184" font-family="'Source Sans 3', 'Noto Sans', 'Segoe UI', sans-serif" font-size="14" fill="#1e3a5f" font-weight="bold" text-anchor="middle">预留 20Gi</text>
+
+  <rect x="380" y="90" width="160" height="124" rx="12" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="460" y="123" font-family="'Source Sans 3', 'Noto Sans', 'Segoe UI', sans-serif" font-size="13" fill="#78350f" font-weight="bold" text-anchor="middle">3. init 容器运行</text>
+  <text x="460" y="155" font-family="'Source Sans 3', 'Noto Sans', 'Segoe UI', sans-serif" font-size="13" fill="#78350f" text-anchor="middle">实际使用 20Gi</text>
+  <text x="460" y="184" font-family="'Source Sans 3', 'Noto Sans', 'Segoe UI', sans-serif" font-size="14" fill="#78350f" font-weight="bold" text-anchor="middle">预留 20Gi</text>
+
+  <rect x="560" y="90" width="160" height="124" rx="12" fill="#d9f99d" stroke="#4f7d00" stroke-width="2"/>
+  <text x="640" y="123" font-family="'Source Sans 3', 'Noto Sans', 'Segoe UI', sans-serif" font-size="13" fill="#365314" font-weight="bold" text-anchor="middle">4. init 容器完成</text>
+  <text x="640" y="155" font-family="'Source Sans 3', 'Noto Sans', 'Segoe UI', sans-serif" font-size="13" fill="#365314" text-anchor="middle">退出码为 0</text>
+  <text x="640" y="184" font-family="'Source Sans 3', 'Noto Sans', 'Segoe UI', sans-serif" font-size="14" fill="#365314" font-weight="bold" text-anchor="middle">仍预留 20Gi</text>
+
+  <rect x="740" y="90" width="160" height="124" rx="12" fill="#dcfce7" stroke="#0b6b3c" stroke-width="2"/>
+  <text x="820" y="123" font-family="'Source Sans 3', 'Noto Sans', 'Segoe UI', sans-serif" font-size="13" fill="#14532d" font-weight="bold" text-anchor="middle">5. 应用容器运行</text>
+  <text x="820" y="155" font-family="'Source Sans 3', 'Noto Sans', 'Segoe UI', sans-serif" font-size="13" fill="#14532d" text-anchor="middle">实际使用 10Gi</text>
+  <text x="820" y="184" font-family="'Source Sans 3', 'Noto Sans', 'Segoe UI', sans-serif" font-size="14" fill="#14532d" font-weight="bold" text-anchor="middle">仍预留 20Gi</text>
+
+  <rect x="920" y="90" width="160" height="124" rx="12" fill="#ffffff" stroke="#4f6378" stroke-width="2"/>
+  <text x="1000" y="123" font-family="'Source Sans 3', 'Noto Sans', 'Segoe UI', sans-serif" font-size="13" fill="#15202b" font-weight="bold" text-anchor="middle">6. Pod 终止或删除</text>
+  <text x="1000" y="155" font-family="'Source Sans 3', 'Noto Sans', 'Segoe UI', sans-serif" font-size="13" fill="#15202b" text-anchor="middle">Succeeded / Failed</text>
+  <text x="1000" y="184" font-family="'Source Sans 3', 'Noto Sans', 'Segoe UI', sans-serif" font-size="14" fill="#15202b" font-weight="bold" text-anchor="middle">预留归零</text>
+
+  <text x="550" y="264" font-family="'Source Sans 3', 'Noto Sans', 'Segoe UI', sans-serif" font-size="14" fill="#15324d" text-anchor="middle">沙箱重启后，init 容器可能再次运行。应用使用 10Gi 时，24Gi 的 GPU 仍只有 4Gi 可供其他 Pod 使用。</text>
+</svg>
