@@ -25,3 +25,13 @@ HAMi-core offers the following key features:
 HAMi-core works by intercepting API calls between the CUDA Runtime (`libcudart.so`) and the CUDA Driver (`libcuda.so`), as shown below:
 
 ![HAMi-core position diagram showing API call interception between CUDA Runtime and Driver](/img/docs/common/developers/hami-core-design/hami-core-position.png)
+
+## Running under Slurm
+
+1. Set the limit: In TaskProlog, if you output `export LD_PRELOAD=<libvgpu.so path>` and `export CUDA_DEVICE_MEMORY_LIMIT=<value>`, it takes precedence over the value set at job submission (for example, `sbatch --export`).
+
+2. Per-job cache: `/tmp/cudevshr.slurm-<SLURM_JOB_ID>.cache`, and steps of the same job share this file. If `CUDA_DEVICE_MEMORY_SHARED_CACHE` is set, or both `POD_UID` and `CONTAINER_NAME` are set, that takes precedence. If this file cannot be opened, the process will terminate.
+
+3. Epilog: `rm -f /tmp/cudevshr.slurm-$SLURM_JOB_ID.cache`
+
+4. `unset LD_PRELOAD`: the limit is removed.
