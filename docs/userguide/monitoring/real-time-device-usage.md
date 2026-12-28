@@ -47,6 +47,8 @@ It also exposes per-container and per-vGPU metrics for each scheduled task:
 | hami_vgpu_memory_module_bytes | Container device memory module size in bytes | `{container="cuda",device_uuid="GPU-00552014-5c87-89ac-b1a6-7b53aa24b0ec",namespace="default",pod="vgpu-share",vdevice_index="0",zone="vGPU"}` 0 |
 | hami_vgpu_memory_limit_refusals_total | Container device memory allocations refused by the vGPU memory limit | `{container="cuda",device_uuid="GPU-00552014-5c87-89ac-b1a6-7b53aa24b0ec",namespace="default",pod="vgpu-share",vdevice_index="0",zone="vGPU"}` 3 |
 
+Containers that still run HAMi-core from HAMi v2.11.1 or earlier do not report `hami_vgpu_memory_limit_refusals_total`. The metric is missing, not zero.
+
 ## Volcano vGPU
 
 The monitor exports the older metric names, such as `HostCoreUtilization` and `vGPU_device_memory_usage_in_bytes`. See the [device plugin README](https://github.com/Project-HAMi/volcano-vgpu-device-plugin#monitor) for the list.

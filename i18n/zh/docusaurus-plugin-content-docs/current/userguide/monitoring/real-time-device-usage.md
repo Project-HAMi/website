@@ -48,6 +48,8 @@ curl {设备插件 Pod IP}:9394/metrics
 | hami_vgpu_memory_module_bytes | 容器设备显存 module 大小（字节） | `{container="cuda",device_uuid="GPU-00552014-5c87-89ac-b1a6-7b53aa24b0ec",namespace="default",pod="vgpu-share",vdevice_index="0",zone="vGPU"}` 0 |
 | hami_vgpu_memory_limit_refusals_total | 因超出 vGPU 显存限制而被拒绝的容器设备显存分配次数 | `{container="cuda",device_uuid="GPU-00552014-5c87-89ac-b1a6-7b53aa24b0ec",namespace="default",pod="vgpu-share",vdevice_index="0",zone="vGPU"}` 3 |
 
+仍在使用 HAMi v2.11.1 或更早版本所带 HAMi-core 的容器不会上报 `hami_vgpu_memory_limit_refusals_total`：该指标会缺失，而不是显示为 0。
+
 ## Volcano vGPU
 
 该 monitor 使用旧的指标名，例如 `HostCoreUtilization` 和 `vGPU_device_memory_usage_in_bytes`。指标列表见[设备插件 README](https://github.com/Project-HAMi/volcano-vgpu-device-plugin#monitor)。
