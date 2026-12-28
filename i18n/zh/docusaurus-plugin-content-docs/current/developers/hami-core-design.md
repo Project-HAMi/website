@@ -25,3 +25,13 @@ HAMi-core 提供以下核心功能：
 HAMi-core 通过劫持 CUDA 运行时库（`libcudart.so`）与 CUDA 驱动库（`libcuda.so`）之间的 API 调用来实现其功能，如下图所示：
 
 ![HAMi-core 位置图，显示 CUDA Runtime 和 Driver 之间的 API 调用拦截](/img/docs/common/developers/hami-core-design/hami-core-position.png)
+
+## 在 Slurm 下运行
+
+1. 设定限制：在 TaskProlog 中，如果输出 `export LD_PRELOAD=<libvgpu.so path>` 和 `export CUDA_DEVICE_MEMORY_LIMIT=<value>`，则优先于作业提交时设置的值（例如，`sbatch --export`）。
+
+2. 每个作业的缓存：`/tmp/cudevshr.slurm-<SLURM_JOB_ID>.cache`，同一作业的多个步骤共享此文件。如果设置了 `CUDA_DEVICE_MEMORY_SHARED_CACHE`，或同时设置了 `POD_UID` 和 `CONTAINER_NAME`，则以其为准。如果无法打开此文件，进程将终止。
+
+3. Epilog：`rm -f /tmp/cudevshr.slurm-$SLURM_JOB_ID.cache`
+
+4. `unset LD_PRELOAD`：该限制会被移除。
