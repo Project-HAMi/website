@@ -184,7 +184,7 @@ run_linkinator() {
     --concurrency 10 \
     --retry-errors \
     --retry-errors-count 2 \
-    --verbosity none \
+    --verbosity error \
     --format json \
     "${skip_args[@]}" > "${tmpdir}/linkinator.json" 2> "${tmpdir}/linkinator.stderr"
 }
