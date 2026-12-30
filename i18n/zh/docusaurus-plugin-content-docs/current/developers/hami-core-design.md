@@ -35,3 +35,15 @@ HAMi-core 通过劫持 CUDA 运行时库（`libcudart.so`）与 CUDA 驱动库�
 3. Epilog：`rm -f /tmp/cudevshr.slurm-$SLURM_JOB_ID.cache`
 
 4. 这不是硬性限制：作业可以执行 `unset LD_PRELOAD`，或导出更大的 `CUDA_DEVICE_MEMORY_LIMIT`。
+
+5. 查看作业 GPU 使用情况：如果您在第一步中使用 TaskProlog 添加了 `LD_PRELOAD` 和 `CUDA_DEVICE_MEMORY_LIMIT`，可以使用以下命令检查作业使用情况和 HAMi 限制。
+
+   ```bash
+   srun --jobid=<SLURM_JOB_ID> --overlap nvidia-smi --query-gpu=index,memory.used,memory.total --format=csv
+   ```
+
+   `memory.used` 是作业中所有进程的使用量之和，`memory.total` 是 HAMi 限制。默认的 `nvidia-smi` 表格例如显示为 `3689MiB / 6144MiB`。
+
+   如果你没有使用 TaskProlog，请添加 `--export=ALL,LD_PRELOAD=<path>,CUDA_DEVICE_MEMORY_LIMIT=<value>`。该值必须与授予该作业的值相同。如果 `LD_PRELOAD` 丢失，则显示完整的 GPU 值。
+
+   HAMi-core 信息会输出到标准错误（stderr），因此可以通过 `2>/dev/null` 来隐藏它。
