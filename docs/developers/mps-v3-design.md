@@ -4,7 +4,7 @@ description: Architecture, GPU scheduling, allocation, recovery, and cleanup for
 sidebar_label: MPS v3 design
 ---
 
-HAMi uses the NVIDIA Container Toolkit's `apply-cuda-memory-limits` CDI hook for GPU memory limits and MPS v3 for compute sharing. The backend currently supports only the r620 driver branch. See the [user guide](../userguide/nvidia-device/mps-v3.md) for prerequisites and workload examples.
+MPS v3 is a compute mode of the [NVIDIA cgroup backend](../userguide/nvidia-device/cgroup.md). Both modes use the NVIDIA Container Toolkit `apply-cuda-memory-limits` CDI hook. Time-slicing skips the MPS manager and publishes a CDI entry with the memory settings. The diagram shows the allocation path with MPS enabled.
 
 ## Architecture
 
@@ -38,7 +38,9 @@ The scheduler matches the node strategy and accounts for each GPU. The device pl
 
 ## Scheduling contract
 
-In `mps-v3` mode, the plugin serializes device information directly to preserve `CustomInfo` containing the compute strategy, SM geometry, and allocated GPU set. The scheduler retains each container’s GPU set alongside the Pod’s aggregate usage. The scheduler matches `hami.io/mps-compute-mode` against the reported strategy, with `namespace-cap` as the Pod default. Both strategies use the existing per-GPU 100-unit compute budget and quota accounting. When core parsing returns zero, the backend charges 100 units for a percentage or timeslice request.
+The device plugin reports `Mode=cgroup` and records `cgroupComputeMode` in `CustomInfo`. The scheduler first matches the Pod's device mode. An explicit MPS policy or static SM request requires `cgroupComputeMode=mps-v3`. On MPS GPUs the scheduler matches `mpsV3ComputeStrategy`, defaulting the Pod policy to `namespace-cap`. Time-slicing charges zero cores. If a node switches to time-slicing after scheduling, the plugin rejects allocations with MPS annotations or a nonzero core assignment.
+
+The scheduler retains each container's GPU set alongside aggregate Pod usage. Percentage and timeslice requests use a 100-unit budget per GPU. A parsed core count of zero costs 100 units.
 
 | Strategy | Server identity | Runtime provisioning |
 | --- | --- | --- |
@@ -47,7 +49,7 @@ In `mps-v3` mode, the plugin serializes device information directly to preserve 
 
 Each container uses the same memory and compute allocation on every requested GPU. Identical GPU sets can share a server in `namespace-cap` and can have independent servers in `server-timeslice`. Partial overlaps are rejected by scheduling and checked again by the manager. Percentage and static SM provisioning cannot share a GPU.
 
-Static partition accounting uses the base SM count. Before creating static partitions, the manager checks the driver-reported total SMs and chunks against the scheduler geometry. The scheduler charges `ceil(base SMs / total SMs × 100)`. If lending or borrowing is enabled, the base must consist of whole chunks. The finite maximum must cover the base and fit the GPU. The driver's runtime borrowing decisions do not change scheduler reservations.
+Static partitions must fit the remaining SM count. Only one partition can take the GPU's remainder. Rounded charges can add up to more than 100 while the partitions still fit. Before creating static partitions, the manager checks the driver-reported total SMs and chunks against the scheduler geometry. The scheduler charges `ceil(base SMs / total SMs × 100)`. If lending or borrowing is enabled, the base must consist of whole chunks. The finite maximum must cover the base and fit the GPU. The driver's runtime borrowing decisions do not change scheduler reservations.
 
 ## Allocation and runtime
 
@@ -85,11 +87,11 @@ flowchart TD
 4. Check the server's GPU set, namespace percentage, timeslice weight where applicable, and the socket. Read `sm-partitions` by GPU UUID and check the underlying partition configuration. Recovery checks base chunks, remainder, lending and borrowing parameters, and binding. Changes to effective SM capacity during borrowing are expected.
 5. Publish the allocation's CDI entry and persist the completed state before returning the allocation. If any container in the request fails, roll back the resources newly created for that request.
 
-The allocation-specific CDI entry supplies the read-only namespace socket mount, `CUDA_MPS_PIPE_DIRECTORY`, and integer MiB values for `NVIDIA_GPU_MEMORY_REQUEST` and `NVIDIA_GPU_MEMORY_LIMIT`. The physical GPU's CDI entry invokes the Toolkit hook during `createRuntime`. The namespace mount exposes only the allocated namespace. For each GPU, the namespace’s SM partition assignment takes precedence over the client’s `CUDA_MPS_SM_PARTITION` setting. [NVIDIA namespace assignments](https://docs.nvidia.com/deploy/mps/620/mpsv3-namespaces.html#sm-partition-assignments)
+The allocation-specific CDI entry supplies the read-only namespace socket mount, `CUDA_MPS_PIPE_DIRECTORY`, and `NVIDIA_GPU_MEMORY_REQUEST=0` and `NVIDIA_GPU_MEMORY_LIMIT` in MiB. The physical GPU's CDI entry invokes the Toolkit hook during `createRuntime`. The namespace mount exposes only the allocated namespace. For each GPU, the namespace’s SM partition assignment takes precedence over the client’s `CUDA_MPS_SM_PARTITION` setting. [NVIDIA namespace assignments](https://docs.nvidia.com/deploy/mps/620/mpsv3-namespaces.html#sm-partition-assignments)
 
 Compute routing uses the namespace socket. A future cgroup routing integration requires a Toolkit interface that can bind the real container cgroup before startup, refresh the mapping on restart, and remove it on exit. Startup must fail if that mapping fails, and the memory hook must still run. [NVIDIA cgroup matching](https://docs.nvidia.com/deploy/mps/620/mpsv3-namespaces.html#cgroup-matching)
 
-The memory environment variables supply values to the hook. At container creation, Toolkit reads the OCI configuration, resolves the container's cgroup and applies the GPU memory limits by UUID through NVML. At startup HAMi verifies that the physical GPU CDI entries include this hook. The webhook rejects explicit `CUDA_MPS_*` and `NVIDIA_GPU_MEMORY_*` environment variables on GPU containers that explicitly select MPS v3. Allocation also checks the explicit environment.
+The memory environment variables supply values to the hook. At container creation, Toolkit reads the OCI configuration, resolves the container's cgroup and applies the GPU memory limits by UUID through NVML. At startup HAMi verifies that the physical GPU CDI entries include this hook. The webhook rejects explicit `CUDA_MPS_*` and `NVIDIA_GPU_MEMORY_*` environment variables on GPU containers that explicitly select cgroup or request MPS. Allocation also checks the explicit environment.
 
 Management commands use the r620 v3 interface. Static partitions use v3 chunk sizes and explicitly request any remainder. The namespace binds a partition by name for each GPU. Both protocols use `CUDA_MPS_PIPE_DIRECTORY`, and in v3 it can select the namespace socket directory directly. [NVIDIA static partitioning](https://docs.nvidia.com/deploy/mps/620/when-to-use-mps.html#static-sm-partitioning) · [NVIDIA namespace routing](https://docs.nvidia.com/deploy/mps/620/mpsv3-namespaces.html#namespace-routing)
 
@@ -99,7 +101,7 @@ The manager takes an exclusive lock on the dedicated state directory. It records
 
 The plugin checks the daemon compute policy at startup and again before creating a server. When the timeslice differs and the daemon has no servers, HAMi reapplies the timeslice and reads it back. HAMi cannot clear an explicit yield level. Returning yield to `unset` requires a drained host daemon restart with the yield setting omitted. A mismatch while a server exists rejects the new allocation. r620 accepts only `1` or `2` as explicit yield levels. [NVIDIA weighted timeslicing](https://docs.nvidia.com/deploy/mps/620/mpsv3-interface.html#weighted-timeslicing)
 
-Operator-facing compute mode requirements are in the [user guide](../userguide/nvidia-device/mps-v3.md#request-compute-and-memory). The plugin warns when a `namespace-cap` GPU is outside `EXCLUSIVE_PROCESS`. It marks a `server-timeslice` GPU incompatible unless that GPU is in `DEFAULT`.
+Operator-facing compute mode requirements are in the [user guide](../userguide/nvidia-device/cgroup.md#request-compute-and-memory). The plugin warns when a `namespace-cap` GPU is outside `EXCLUSIVE_PROCESS`. It marks a `server-timeslice` GPU incompatible unless that GPU is in `DEFAULT`.
 
 The reconciler attempts a pass every five seconds. A single read checks daemon liveness, with three consecutive failures marking MPS GPUs unhealthy. A failed allocation health check or pending cleanup marks only the GPUs in that allocation unhealthy. Device registration reads an immutable snapshot of successfully persisted allocations, so it can report GPU ownership while an allocation or cleanup command is in progress. Persisted intents and failed cleanups retain ownership in that snapshot.
 

@@ -1,22 +1,78 @@
 ---
-title: Share NVIDIA GPUs with MPS v3
-description: Configure MPS v3 in HAMi and request GPU memory, compute caps, static SM partitions, or weighted timeslices.
-sidebar_label: MPS v3
+title: NVIDIA cgroup backend
+description: Set hard GPU memory limits with cgroup and choose between time-slicing and MPS v3.
+sidebar_label: cgroup backend
 ---
 
-The `mps-v3` backend uses NVIDIA's own mechanisms, including cgroup memory limits and MPS compute limits, to partition GPU compute and isolate GPU memory.
+With `operatingmode: cgroup`, the NVIDIA Container Toolkit CDI hook sets a hard memory limit per GPU for each container. HAMi leaves `libvgpu.so` out of the container. Set `cgroup.computeMode` on each node to choose how applications share compute.
+
+| Node setting | How applications use the GPU | When to use it |
+| --- | --- | --- |
+| `time-slicing` (default) | Applications submit work directly to the GPU. HAMi charges zero cores and ignores `nvidia.com/gpucores` | You need only a memory limit |
+| `mps-v3` | A host MPS daemon manages servers. Set `mpsv3.computeMode` to choose a policy | You need an active-thread cap, static SM partitions or weighted timeslices |
 
 ## Prepare the node
 
-- Use NVIDIA driver **r620** and NVIDIA Container Toolkit **1.20.1 or later**.
-- Use a CDI-capable container runtime.
-- Make sure the device plugin can access the driver-matched `nvidia-cuda-mps-control` binary and the driver libraries.
+- Use NVIDIA driver r620 or later and NVIDIA Container Toolkit 1.20.1 or later.
+- Check that the host uses cgroup v2. The controller list below must include `misc` or `dmem`.
+- Use a CDI-capable runtime and UUID device IDs. Select only `cdi-cri` or `cdi-annotations` and set both memory and core scaling to 1.
 
 ```bash
-nvidia-smi --query-gpu=uuid,driver_version,mig.mode.current,mig.mode.pending --format=csv
+nvidia-smi --query-gpu=uuid,driver_version --format=csv
+cat /sys/fs/cgroup/cgroup.controllers
 ```
 
-## Run the MPS daemon on the host
+## Limit memory with time-slicing
+
+These Helm values enable time-slicing on `gpu-node-01`. You can leave the MPS daemon stopped.
+
+```yaml
+devicePlugin:
+  deviceListStrategy: cdi-cri
+  nodeConfiguration:
+    config: |
+      {
+        "nodeconfig": [
+          {
+            "name": "gpu-node-01",
+            "operatingmode": "cgroup",
+            "cgroup": {"computeMode": "time-slicing"},
+            "devicememoryscaling": 1,
+            "devicecorescaling": 1
+          }
+        ]
+      }
+```
+
+The Pod annotation `nvidia.com/vgpu-mode: cgroup` matches both compute modes. This Pod uses a node label to select only time-slicing nodes and requests 4 GiB on one GPU. Replace the image with your CUDA application.
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: memory-only
+  annotations:
+    nvidia.com/vgpu-mode: cgroup
+spec:
+  nodeSelector:
+    hami.io/cgroup-compute: time-slicing
+  restartPolicy: Never
+  containers:
+    - name: app
+      image: your-cuda-application:tag
+      resources:
+        limits:
+          nvidia.com/gpu: 1
+          nvidia.com/gpumem: 4096
+```
+
+Both modes accept [memory requests in MiB or as a percentage](./specify-device-memory-usage.md). A container needs the same positive limit on every GPU. For example, 50% of a 24 GiB GPU and a 48 GiB GPU gives 12 GiB and 24 GiB, so the scheduler cannot pair them. Request 12288 MiB per GPU to use the same limit on both. Leave `NVIDIA_GPU_MEMORY_*` and `CUDA_MPS_*` variables to HAMi.
+
+## Control compute with MPS v3
+
+Give the device plugin access to the driver libraries and the matching `nvidia-cuda-mps-control` binary. The examples use the r620 v3 CLI.
+
+### Run the MPS daemon on the host
 
 Start a dedicated daemon on each MPS v3 node before enabling the device plugin. The following systemd unit is an example.
 
@@ -56,9 +112,9 @@ sudo env CUDA_MPS_PIPE_DIRECTORY=/var/run/hami/mps-v3/pipe \
 
 The device plugin connects only to a daemon that is already running. Drain MPS workloads before stopping or restarting the host service.
 
-## Configure a node
+### Configure the MPS node
 
-The following Helm example enables `server-timeslice` on `gpu-node-01`.
+These alternative Helm values select `server-timeslice` on the same node. For static SMs or an active-thread cap, replace the entire `mpsv3` object with `{"computeMode":"namespace-cap"}`. Keep `cgroup.computeMode: mps-v3`.
 
 ```yaml
 devicePlugin:
@@ -72,7 +128,8 @@ devicePlugin:
         "nodeconfig": [
           {
             "name": "gpu-node-01",
-            "operatingmode": "mps-v3",
+            "operatingmode": "cgroup",
+            "cgroup": {"computeMode": "mps-v3"},
             "devicememoryscaling": 1,
             "devicecorescaling": 1,
             "mpsv3": {
@@ -85,9 +142,9 @@ devicePlugin:
       }
 ```
 
-## Request compute and memory
+### Request compute and memory
 
-Set `nvidia.com/vgpu-mode: mps-v3` on the Pod to schedule it onto a node in MPS mode. `hami.io/mps-compute-mode` selects the Pod's MPS mode and defaults to `namespace-cap`. A static SM request is charged using the chunk accounting in [Request static SMs and optional borrowing](#request-static-sms-and-optional-borrowing). Request GPU memory with `nvidia.com/gpumem` or `nvidia.com/gpumem-percentage` according to the [GPU memory request rules](./specify-device-memory-usage.md).
+Set `hami.io/mps-compute-mode` explicitly to select MPS nodes with the matching policy. When migrating an older configuration, change both the node's `operatingmode` and the Pod's `nvidia.com/vgpu-mode` from `mps-v3` to `cgroup`. Enabling `devicePlugin.mpsV3.enabled` alone leaves the node's compute mode unchanged.
 
 | Strategy | Meaning of `nvidia.com/gpucores: 25` |
 | --- | --- |
@@ -102,7 +159,7 @@ kind: Pod
 metadata:
   name: mps-training
   annotations:
-    nvidia.com/vgpu-mode: mps-v3
+    nvidia.com/vgpu-mode: cgroup
     hami.io/mps-compute-mode: server-timeslice
 spec:
   restartPolicy: Never
@@ -122,15 +179,16 @@ The node administrator sets the GPU compute mode. `server-timeslice` accepts onl
 
 ## Request static SMs and optional borrowing
 
-On a `namespace-cap` Pod, add the following annotations:
+On a node configured for `namespace-cap`, assume four SMs per chunk and at least four chunks. Replace the previous Pod's annotations with the following and remove `nvidia.com/gpucores`. The base partition has four SMs. Borrowing can increase it to four chunks (16 SMs).
 
 ```yaml
 metadata:
   annotations:
-    nvidia.com/vgpu-mode: mps-v3
-    hami.io/mps-sm-count: "16"
+    nvidia.com/vgpu-mode: cgroup
+    hami.io/mps-compute-mode: namespace-cap
+    hami.io/mps-sm-count: "4"
     hami.io/mps-sm-shareable: "true"
-    hami.io/mps-sm-max-chunks: "16"
+    hami.io/mps-sm-max-chunks: "4"
 ```
 
 - `hami.io/mps-sm-count` applies to each GPU requested by every GPU container in the Pod. HAMi converts that SM count into chunks for the GPU. For how many SMs a chunk contains, see NVIDIA [Static SM Partitioning](https://docs.nvidia.com/deploy/mps/620/when-to-use-mps.html#static-sm-partitioning).
@@ -146,10 +204,22 @@ Static SM partitions require a GPU with compute capability 8.0 or newer (Ampere 
 
 :::
 
+## Check node status
+
+The plugin publishes its compute mode after startup. Drain affected workloads before switching modes, apply the configuration, restart the device plugin and check the labels.
+
+```bash
+kubectl get nodes -L hami.io/cgroup-compute,hami.io/cgroup-fallback
+```
+
+Expect `hami.io/cgroup-compute` to show `time-slicing` or `mps-v3`. With a driver older than r620, startup fails by default. Set `cgroup.fallbackToHamiCore: true` on the node to allow fallback for an old driver. The labels then read `hami-core` and `driver-before-620`, respectively. Pods that require `cgroup` cannot use that node. CDI or controller errors do not trigger fallback.
+
 ## FAQ
+
+`CardCgroupMemoryMismatch` means a container would receive different limits across GPUs. Check the MiB values after percentage conversion.
 
 `cannot connect to externally managed r620 MPS daemon at <root>/pipe`: confirm that the host daemon is running and that its `CUDA_MPS_PIPE_DIRECTORY` matches the path in the error. On the host, set `CUDA_MPS_PIPE_DIRECTORY` to that same path and run `nvidia-cuda-mps-control -p 3 compute-policy get timeslice` to repeat the probe.
 
 `unexpected r620 server inventory row`, `unexpected r620 device inventory row`, and similar errors mean the CSV columns from `nvidia-cuda-mps-control` do not match the 620.70.06 layout. Check the driver and control-utility versions.
 
-`1/2 CardMPSV3Incompatible` means the Pod cannot be scheduled. The device plugin strategy does not match the node, the SM count does not match the GPU chunk size, the GPU set is invalid, or one container requests GPUs with different memory or compute allocations.
+`1/2 CardMPSV3Incompatible` means the Pod cannot be scheduled. The requested strategy does not match the node, the SM count does not match the GPU chunk size, the GPU set is invalid, or one container requests GPUs with different memory or compute allocations.

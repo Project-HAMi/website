@@ -31,7 +31,7 @@ const vendors = [
       "scheduling-policy",
       "numa-alignment",
       "dynamic-mig-support",
-      "mps-v3",
+      "cgroup",
       "dynamic-resource-allocation",
       "using-resourcequota",
     ]),

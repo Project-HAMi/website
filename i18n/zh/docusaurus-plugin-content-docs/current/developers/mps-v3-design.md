@@ -5,7 +5,7 @@ sidebar_label: MPS v3 设计
 translated: true
 ---
 
-HAMi 使用 NVIDIA Container Toolkit 的 `apply-cuda-memory-limits` CDI hook 限制 GPU 显存，并通过 MPS v3 共享算力。目前后端仅支持 r620 驱动分支。部署和工作负载示例见[用户指南](../userguide/nvidia-device/mps-v3.md)。
+MPS v3 是 [NVIDIA cgroup 后端](../userguide/nvidia-device/cgroup.md)的一种算力模式。两种模式都由 NVIDIA Container Toolkit 的 `apply-cuda-memory-limits` CDI hook 设置显存上限。普通时间共享跳过 MPS 管理器，直接发布带显存参数的 CDI 条目。下图展示启用 MPS 后的分配路径。
 
 ## 架构
 
@@ -39,7 +39,9 @@ flowchart TB
 
 ## 调度契约
 
-`mps-v3` 模式直接序列化设备信息，保留 `CustomInfo` 中的算力策略、SM 几何和已分配 GPU 集合。调度器同时保留容器级 GPU 集合和 Pod 汇总用量。调度器按 `hami.io/mps-compute-mode` 匹配节点策略，Pod 缺省为 `namespace-cap`。两种策略沿用每卡 100 单位的算力预算和现有配额。百分比或时间片请求的算力解析结果为 0 时，按 100 单位记账。
+设备插件上报 `Mode=cgroup`，并在 `CustomInfo` 中记录 `cgroupComputeMode`。调度器先匹配 Pod 的设备模式。显式请求 MPS 策略或静态 SM 时，只有 `cgroupComputeMode=mps-v3` 的卡能通过检查。调度器再匹配 `mpsV3ComputeStrategy`，未指定策略时按 `namespace-cap` 处理。普通时间共享按 0 核记账。若节点在调度后切换到普通时间共享，设备插件会拒绝带有 MPS 注解或非零算力分配的请求。
+
+调度器在汇总 Pod 用量的同时保留各容器的 GPU 集合。百分比和时间片请求共用每卡 100 单位的算力预算，解析结果为 0 时按 100 记账。
 
 | 策略 | Server 身份 | 运行时配置 |
 | --- | --- | --- |
@@ -48,7 +50,7 @@ flowchart TB
 
 同一容器在每张卡上使用相同的显存和算力额度。相同 GPU 集合在 `namespace-cap` 下可共用 server，在 `server-timeslice` 下可运行多个独立 server。调度器和管理器均拒绝部分重叠的集合。同一 GPU 不能混用静态 SM 分区和 namespace 百分比。
 
-静态分区以基础 SM 数核算。创建静态分区前，管理器核对驱动报告的总 SM 数和 chunk 数。调度器按 `ceil(基础 SM 数 / 总 SM 数 × 100)` 记账。开启借出或借入时，基础额度须由整 chunk 组成，有限峰值须覆盖基础额度并符合每卡容量。驱动在运行时决定借用量，调度预留保持基础额度。
+静态分区按剩余 SM 数判断能否分配。每卡的余数 SM 只能分配一次。各分区向上取整后的算力之和即使超过 100，也不会单凭这个值拒绝分配。创建静态分区前，管理器核对驱动报告的总 SM 数和 chunk 数。调度器按 `ceil(基础 SM 数 / 总 SM 数 × 100)` 记账。开启借出或借入时，基础额度须由整 chunk 组成，有限峰值须覆盖基础额度并符合每卡容量。驱动在运行时决定借用量，调度预留保持基础额度。
 
 ## 分配与容器启动
 
@@ -86,11 +88,11 @@ flowchart TD
 4. 回读 GPU 集合、namespace 百分比、时间片权重和 SM 绑定，检查 socket。静态分区校验覆盖基础 chunks、余数、借出和借入选项。借用造成的有效 SM 数变化属于正常运行行为。
 5. 发布专属 CDI 并持久化准备完成状态，再返回分配结果。请求内任一容器分配失败时，回滚本次新建的资源。
 
-分配专属 CDI 提供只读 namespace socket 挂载、`CUDA_MPS_PIPE_DIRECTORY` 和整数 MiB 的 `NVIDIA_GPU_MEMORY_REQUEST`、`NVIDIA_GPU_MEMORY_LIMIT`。物理 GPU CDI 的 `createRuntime` hook 在应用启动前配置显存上限。对于每张 GPU，namespace 的 SM 分区绑定优先于客户端的 `CUDA_MPS_SM_PARTITION` 设置。[NVIDIA namespace 绑定](https://docs.nvidia.com/deploy/mps/620/mpsv3-namespaces.html#sm-partition-assignments)
+分配专属 CDI 提供只读 namespace socket 挂载、`CUDA_MPS_PIPE_DIRECTORY` 和`NVIDIA_GPU_MEMORY_REQUEST=0` 和以 MiB 表示的 `NVIDIA_GPU_MEMORY_LIMIT`。物理 GPU CDI 的 `createRuntime` hook 在应用启动前配置显存上限。对于每张 GPU，namespace 的 SM 分区绑定优先于客户端的 `CUDA_MPS_SM_PARTITION` 设置。[NVIDIA namespace 绑定](https://docs.nvidia.com/deploy/mps/620/mpsv3-namespaces.html#sm-partition-assignments)
 
 本版通过专属 namespace socket 路由算力。接入 cgroup 路由需要 Toolkit 提供正式接口，在容器启动前绑定真实 cgroup、重启时更新映射、退出时清理。绑定失败须阻止启动，并保留显存 hook 的正常执行。[NVIDIA cgroup 路由](https://docs.nvidia.com/deploy/mps/620/mpsv3-namespaces.html#cgroup-matching)
 
-显存环境变量给 hook 传递额度。Toolkit 在容器创建时读取 OCI 配置，定位实际的容器 cgroup，并通过 NVML 按 GPU UUID 应用显存额度。HAMi 启动时校验物理 GPU 的 CDI 条目是否包含该 hook。显式选择 MPS v3 的 GPU 容器在 webhook 阶段会被拒绝设置保留的 `CUDA_MPS_*` 和 `NVIDIA_GPU_MEMORY_*` 环境变量。分配阶段也会检查显式环境变量。
+显存环境变量给 hook 传递额度。Toolkit 在容器创建时读取 OCI 配置，定位实际的容器 cgroup，并通过 NVML 按 GPU UUID 应用显存额度。HAMi 启动时校验物理 GPU 的 CDI 条目是否包含该 hook。显式选择 cgroup 或请求 MPS 的 GPU 容器在 webhook 阶段会被拒绝设置保留的 `CUDA_MPS_*` 和 `NVIDIA_GPU_MEMORY_*` 环境变量。分配阶段也会检查显式环境变量。
 
 管理命令通过 r620 的 v3 接口执行。静态分区使用 v3 的 chunk 规格并显式申请余数 SM，由 namespace 按卡绑定分区名。`CUDA_MPS_PIPE_DIRECTORY` 是两种协议共用的变量，在 v3 下可直接选择 namespace 的 socket 目录。 [NVIDIA 静态分区](https://docs.nvidia.com/deploy/mps/620/when-to-use-mps.html#static-sm-partitioning) · [NVIDIA namespace 路由](https://docs.nvidia.com/deploy/mps/620/mpsv3-namespaces.html#namespace-routing)
 
@@ -100,7 +102,7 @@ flowchart TD
 
 插件启动时检查 daemon 的 compute policy。创建新 server 前会再次核对基础时间片和 yield。daemon 没有 server 且基础时间片不一致时，HAMi 会重新设置时间片并回读。插件不能清除已经写上的 yield。要恢复到 `unset`，须排空并重启宿主机 daemon，同时省略其启动配置中的 yield。已有 server 时，配置不符会使该次分配失败。r620 只允许显式设置 yield 为 `1` 或 `2`。[NVIDIA 加权时间片](https://docs.nvidia.com/deploy/mps/620/mpsv3-interface.html#weighted-timeslicing)
 
-各策略的计算模式要求见[用户指南](../userguide/nvidia-device/mps-v3.md#申请算力和显存)。`namespace-cap` 下，GPU 不在 `EXCLUSIVE_PROCESS` 时插件只告警。`server-timeslice` 下，GPU 不在 `DEFAULT` 时插件将其标为不兼容。
+各策略的计算模式要求见[用户指南](../userguide/nvidia-device/cgroup.md#申请算力和显存)。`namespace-cap` 下，GPU 不在 `EXCLUSIVE_PROCESS` 时插件只告警。`server-timeslice` 下，GPU 不在 `DEFAULT` 时插件将其标为不兼容。
 
 后台对账每 5 秒尝试执行一轮。它用一次只读查询检查 daemon 连通性，连续三次查询失败会将 MPS GPU 标记为不健康。单个分配的健康检查失败或回收未完成时，只会将该分配涉及的 GPU 标为不健康。设备上报读取最近一次成功落盘的只读快照，无需等待分配或清理中的 MPS CLI 调用。分配意图和清理失败的记录继续保留 GPU 归属。
 
