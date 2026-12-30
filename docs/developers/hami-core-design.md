@@ -35,3 +35,11 @@ HAMi-core works by intercepting API calls between the CUDA Runtime (`libcudart.s
 3. Epilog: `rm -f /tmp/cudevshr.slurm-$SLURM_JOB_ID.cache`
 
 4. Not a hard limit: a job can `unset LD_PRELOAD` or export a higher `CUDA_DEVICE_MEMORY_LIMIT`.
+
+5. View job GPU usage (needs the TaskProlog from step 1):
+
+   ```bash
+   srun --jobid=<SLURM_JOB_ID> --overlap nvidia-smi --query-gpu=index,memory.used,memory.total --format=csv
+   ```
+
+   `memory.used` is the job's usage on each GPU, `memory.total` is the HAMi limit.
