@@ -26,6 +26,7 @@ import ContributorsList from "../components/contributorsList";
 import LogoWall from "../components/logoWall";
 import BeforeAfterComparison from "../components/BeforeAfterComparison";
 import RuntimeComparison from "../components/RuntimeComparison";
+import { STAR_REPOSITORIES_TITLE, useGitHubStars } from "../utils/githubStars";
 import adoptersData from "../data/adopters.json";
 import ecosystemData from "../data/ecosystem.json";
 import technicalPartnersData from "../data/technicalPartners";
@@ -159,26 +160,22 @@ function formatCompactNumber(value) {
 }
 
 function useCountUp(target, duration = 900) {
-  const [displayValue, setDisplayValue] = useState(0);
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    if (!Number.isFinite(target) || target <= 0) {
-      setDisplayValue(0);
-      return;
-    }
     let frameId;
     const start = performance.now();
     const tick = (now) => {
-      const progress = Math.min((now - start) / duration, 1);
-      const eased = 1 - (1 - progress) * (1 - progress);
-      setDisplayValue(Math.round(target * eased));
-      if (progress < 1) frameId = requestAnimationFrame(tick);
+      const fraction = Math.min((now - start) / duration, 1);
+      setProgress(1 - (1 - fraction) * (1 - fraction));
+      if (fraction < 1) frameId = requestAnimationFrame(tick);
     };
     frameId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frameId);
-  }, [target, duration]);
+  }, [duration]);
 
-  return displayValue;
+  // A refreshed star total should not restart the animation from zero.
+  return Math.round(target * progress);
 }
 
 function pickLocalized(locale, textObj) {
@@ -192,7 +189,7 @@ export default function Home() {
   const { i18n } = useDocusaurusContext();
   const { withBaseUrl } = useBaseUrlUtils();
   const isZh = i18n.currentLocale === "zh";
-  const [starsCount, setStarsCount] = useState(3100);
+  const starsCount = useGitHubStars();
   // Static: Docker Hub's API sends no CORS header, so it cannot be read from the browser.
   const dockerPulls = 700000;
   const kubernetesLogo = withBaseUrl("img/kubernetes-logo.svg");
@@ -230,29 +227,6 @@ export default function Home() {
     );
     els.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    const fetchGitHubStars = async () => {
-      try {
-        const response = await fetch("https://api.github.com/repos/Project-HAMi/HAMi", {
-          signal: controller.signal,
-        });
-        if (!response.ok) return;
-        const data = await response.json();
-        if (typeof data?.stargazers_count === "number") {
-          setStarsCount(data.stargazers_count);
-        }
-      } catch (error) {
-        // Keep fallback value when API is unavailable.
-      }
-    };
-
-    fetchGitHubStars();
-
-    return () => controller.abort();
   }, []);
 
   return (
@@ -740,10 +714,10 @@ export default function Home() {
                   <span className={styles.communityMetricIcon} aria-hidden="true">
                     <FontAwesomeIcon icon={faStar} />
                   </span>
-                  <strong>{isZh ? "GitHub Stars" : "GitHub Stars"}</strong>
+                  <strong>GitHub Stars</strong>
                   <a
                     className={styles.metricSourceHint}
-                    href={GITHUB_REPO_URL}
+                    href="https://github.com/orgs/Project-HAMi/repositories"
                     target="_blank"
                     rel="noreferrer"
                     data-source={isZh ? "数据来源：GitHub" : "Source: GitHub"}
@@ -752,7 +726,9 @@ export default function Home() {
                     <FontAwesomeIcon icon={faCircleInfo} />
                   </a>
                 </div>
-                <span>{formatCompactNumber(starsCountDisplay)}</span>
+                <span title={STAR_REPOSITORIES_TITLE}>
+                  {formatCompactNumber(starsCountDisplay)}
+                </span>
               </article>
               <article className={styles.communityMetricCard}>
                 <div className={styles.communityMetricHead}>
