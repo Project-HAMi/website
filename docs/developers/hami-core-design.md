@@ -44,7 +44,11 @@ HAMi-core works by intercepting API calls between the CUDA Runtime (`libcudart.s
 
    `memory.used` is the sum of the usage of all processes in the job on each GPU, and `memory.total` is the HAMi limit. The default `nvidia-smi` table shows, for example, `3689MiB / 6144MiB`.
 
-   If you are not using TaskProlog, run `unset LD_PRELOAD CUDA_DEVICE_MEMORY_LIMIT` and add `--export=ALL,LD_PRELOAD=<path>,CUDA_DEVICE_MEMORY_LIMIT=<value>`. The value must be the same as the one given to the job. If `LD_PRELOAD` is missing, the full GPU value is displayed.
+   If you are not using TaskProlog, run `unset LD_PRELOAD CUDA_DEVICE_MEMORY_LIMIT CUDA_DEVICE_MEMORY_SHARED_CACHE POD_UID CONTAINER_NAME` in a subshell and add `--export=ALL,LD_PRELOAD=<path>,CUDA_DEVICE_MEMORY_LIMIT=<value>`. The value must be the same as the one given to the job. If `LD_PRELOAD` is missing, the full GPU value is displayed.
+
+   ```bash
+   (unset LD_PRELOAD CUDA_DEVICE_MEMORY_LIMIT CUDA_DEVICE_MEMORY_SHARED_CACHE POD_UID CONTAINER_NAME; srun --jobid=<SLURM_JOB_ID> --overlap --export=ALL,LD_PRELOAD=<path>,CUDA_DEVICE_MEMORY_LIMIT=<value> nvidia-smi --query-gpu=index,memory.used,memory.total --format=csv)
+   ```
 
    If you have set `CUDA_DEVICE_MEMORY_SHARED_CACHE`, `POD_UID`, or `CONTAINER_NAME`, you must pass the same values to the environment variable to read the cache.
 

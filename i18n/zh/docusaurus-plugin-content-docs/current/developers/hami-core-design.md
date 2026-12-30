@@ -44,7 +44,11 @@ HAMi-core 通过劫持 CUDA 运行时库（`libcudart.so`）与 CUDA 驱动库�
 
    `memory.used` 是每个 GPU 上作业中所有进程的使用量之和，`memory.total` 是 HAMi 限制。默认的 `nvidia-smi` 表格例如显示为 `3689MiB / 6144MiB`。
 
-   如果你没有使用 TaskProlog，请先执行 `unset LD_PRELOAD CUDA_DEVICE_MEMORY_LIMIT`，再添加 `--export=ALL,LD_PRELOAD=<path>,CUDA_DEVICE_MEMORY_LIMIT=<value>`。该值必须与授予该作业的值相同。如果 `LD_PRELOAD` 丢失，则显示完整的 GPU 值。
+   如果你没有使用 TaskProlog，请先在子 shell 中执行 `unset LD_PRELOAD CUDA_DEVICE_MEMORY_LIMIT CUDA_DEVICE_MEMORY_SHARED_CACHE POD_UID CONTAINER_NAME`，再添加 `--export=ALL,LD_PRELOAD=<path>,CUDA_DEVICE_MEMORY_LIMIT=<value>`。该值必须与授予该作业的值相同。如果 `LD_PRELOAD` 丢失，则显示完整的 GPU 值。
+
+   ```bash
+   (unset LD_PRELOAD CUDA_DEVICE_MEMORY_LIMIT CUDA_DEVICE_MEMORY_SHARED_CACHE POD_UID CONTAINER_NAME; srun --jobid=<SLURM_JOB_ID> --overlap --export=ALL,LD_PRELOAD=<path>,CUDA_DEVICE_MEMORY_LIMIT=<value> nvidia-smi --query-gpu=index,memory.used,memory.total --format=csv)
+   ```
 
    如果设置了 `CUDA_DEVICE_MEMORY_SHARED_CACHE` 或 `POD_UID`·`CONTAINER_NAME`，则必须将其与环境变量一起传递，以读取与作业相同的缓存。
 
