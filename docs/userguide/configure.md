@@ -44,7 +44,7 @@ Multiple replicas require `leaderElect` and enough matching nodes and resources.
 
 ### Topology-aware scheduling across nodes {#topology-aware-scheduling}
 
-Cross-node topology placement is disabled until `scheduler.topology.tierLabels` lists the node labels that describe the fabric. Pods then opt in with topology annotations. For labels, modes, and gang examples, see [Topology-aware scheduling](./topology-aware-scheduling.md).
+Set `scheduler.topology.tierLabels` to the node labels for rack or SuperPod domains. Until that list is set, cross-node placement stays off. After that, each Pod still needs a topology annotation. Labels, modes, and examples are in [Topology-aware scheduling](./topology-aware-scheduling.md).
 
 Images, CPU and memory resources, webhook scope, certificates, service ports, and monitoring can usually keep their defaults. When changes are needed, look up `global.*`, `scheduler.*`, and `prometheus.*` in the [Chart values reference](https://github.com/Project-HAMi/HAMi/blob/master/charts/hami/README.md#values).
 
@@ -264,10 +264,10 @@ Set labels and annotations in the Pod's `metadata`. For Deployments, StatefulSet
 | Label | `hami.io/webhook` | `"ignore"` skips the HAMi webhook, including automatic scheduler and device-default injection. |
 | Annotation | `hami.io/node-scheduler-policy` | `"binpack"` or `"spread"` overrides the global node policy. |
 | Annotation | `hami.io/gpu-scheduler-policy` | Overrides the device policy within a node, for example `"binpack"` or `"spread"`. |
-| Annotation | `hami.io/topology-mode` | `"soft"` or `"hard"`. Opts the Pod into cross-node topology scheduling. |
-| Annotation | `hami.io/topology-highest-tier-allowed` | Integer LCA cap for hard topology mode, for example `"1"`. |
-| Annotation | `hami.io/topology-group` | Optional topology group name. |
-| Annotation | `hami.io/topology-gang-size` | Number of Pods that must fit together in hard topology mode, for example `"4"`. |
+| Annotation | `hami.io/topology-mode` | `"soft"` or `"hard"`. Turns on cross-node topology scheduling for this Pod. |
+| Annotation | `hami.io/topology-highest-tier-allowed` | Highest tier hard mode may use, for example `"1"`. |
+| Annotation | `hami.io/topology-group` | Optional name for the Pod group that should stay close together. |
+| Annotation | `hami.io/topology-gang-size` | How many Pods must fit together in hard mode, for example `"4"`. |
 | Annotation | `nvidia.com/use-gpuuuid` / `nvidia.com/nouse-gpuuuid` | GPU UUIDs to allow or exclude, separated by commas. |
 | Annotation | `nvidia.com/use-gputype` / `nvidia.com/nouse-gputype` | GPU models to allow or exclude, such as `"A100,Tesla V100"`. |
 | Annotation | `nvidia.com/vgpu-mode` | Selects `"hami-core"` or `"mig"` mode. |
@@ -296,7 +296,7 @@ spec:
 
 The example assumes default resource names, `memoryFactor: 1`, and an enabled webhook. Replace the image and command with those of your workload. Resource quantities must still be requested in the container's `resources`; annotations do not replace resource requests.
 
-See [Scheduling policies](./nvidia-device/scheduling-policy.md) for additional policies, [Topology-aware scheduling](./topology-aware-scheduling.md) for cross-node topology annotations, and the vendor device guides for vendor-specific annotations. `nvidia.com/*` annotations do not apply to other vendors. HAMi components manage the device allocation and binding-status annotations they write; do not copy them to new Pods or edit them manually.
+See [Scheduling policies](./nvidia-device/scheduling-policy.md) for additional policies, [Topology-aware scheduling](./topology-aware-scheduling.md) for the cross-node annotations, and the vendor device guides for vendor-specific annotations. `nvidia.com/*` annotations do not apply to other vendors. HAMi components manage the device allocation and binding-status annotations they write; do not copy them to new Pods or edit them manually.
 
 ## Container configuration: environment variables {#container-environment}
 

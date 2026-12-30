@@ -62,7 +62,7 @@ Besides binpack and spread, the card policy can pick cards in two other ways:
 
 ## Topology across nodes
 
-The `topology-aware` GPU policy chooses cards on one node. HAMi can also keep Pods of one distributed job inside the same rack or SuperPod. That path uses node labels such as `hami.io/rackid` and `hami.io/superpodid`, and Pods opt in with topology annotations. See [Topology-aware scheduling](../userguide/topology-aware-scheduling.md).
+`topology-aware` picks cards on one node. HAMi can also keep the Pods of one job in the same rack or SuperPod. Label the nodes with keys such as `hami.io/rackid` and `hami.io/superpodid`, then set the topology annotations on the Pods that should use this. See [Topology-aware scheduling](../userguide/topology-aware-scheduling.md).
 
 ## Learn more
 

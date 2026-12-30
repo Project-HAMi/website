@@ -3,21 +3,19 @@ title: Topology-aware scheduling across nodes
 sidebar_label: Topology-aware scheduling
 ---
 
-HAMi can keep Pods of the same distributed job close together on the cluster interconnect. The scheduler builds a hierarchy from node labels, then ranks or filters nodes for Pods that opt in. This is separate from the in-node `topology-aware` GPU policy, which only chooses cards on one node. See [Scheduling](../core-concepts/scheduling.md).
+`topology-aware` only chooses cards on one node. For a distributed job, HAMi can also try to put the Pods on nodes that sit close together, such as the same rack or SuperPod.
 
-The feature is off until you set topology tier labels. Pods without topology annotations keep the existing placement path.
+This stays off until you set `scheduler.topology.tierLabels`. A Pod still has to request topology scheduling with an annotation. Pods without those annotations keep the old placement.
 
-## Describe the fabric with node labels
+## Label the nodes
 
-Label each participating node with the domains it belongs to. Canonical keys are:
+Put the domain names on the nodes. HAMi only reads node labels. It does not discover the layout by itself.
 
-| Node label               | Meaning                                                              |
-| ------------------------ | -------------------------------------------------------------------- |
-| `kubernetes.io/hostname` | The node itself. Kubernetes already sets this label. It is tier `0`. |
-| `hami.io/rackid`         | Optional rack or other mid-level domain.                             |
-| `hami.io/superpodid`     | The largest domain the job should stay inside, such as a SuperPod.   |
-
-Only node labels are accepted. The scheduler reads the labels that already exist; it does not invent topology.
+| Node label               | Meaning                                                             |
+| ------------------------ | ------------------------------------------------------------------- |
+| `kubernetes.io/hostname` | The node. Kubernetes already sets this. HAMi treats it as tier `0`. |
+| `hami.io/rackid`         | Optional rack, or another middle-level domain.                      |
+| `hami.io/superpodid`     | The largest domain the job should stay in, such as a SuperPod.      |
 
 ```bash
 kubectl label node worker-0 hami.io/rackid=rack-a hami.io/superpodid=sp-0
@@ -25,11 +23,11 @@ kubectl label node worker-1 hami.io/rackid=rack-a hami.io/superpodid=sp-0
 kubectl label node worker-2 hami.io/rackid=rack-b hami.io/superpodid=sp-0
 ```
 
-A fabric with only one domain level can publish `hami.io/superpodid` alone.
+If the cluster only has one domain level, `hami.io/superpodid` is enough.
 
-## Enable the topology model
+## Turn it on in Helm
 
-Set the ordered label keys from the smallest domain to the largest:
+List the label keys from the smallest domain to the largest:
 
 ```yaml
 scheduler:
@@ -39,28 +37,28 @@ scheduler:
     scoreWeight: 20
 ```
 
-With that list, tier `1` is the rack and tier `2` is the SuperPod. `key=N` can pin a level explicitly, for example `hami.io/rackid=1,hami.io/superpodid=2`. Every entry must use the same style. An empty `tierLabels` value leaves the model disabled.
+With that list, tier `1` is the rack and tier `2` is the SuperPod. You can also write the level yourself, for example `hami.io/rackid=1,hami.io/superpodid=2`. Use one style for the whole list. Leave `tierLabels` empty to keep the feature off.
 
-`mode` is the default for Pods that opt in without naming a mode. `soft` keeps every fitting node eligible and ranks closer nodes higher. `hard` rejects nodes outside the allowed tier. `scoreWeight` scales the locality bonus; `0` disables that bonus.
+`mode` is the default when a Pod requests topology scheduling but does not name a mode. `soft` still considers every node that can take the Pod, and prefers closer nodes. `hard` drops nodes outside the allowed tier. `scoreWeight` is the extra score for closer nodes. `0` turns that bonus off.
 
-These values map to `--topology-tier-labels`, `--topology-mode`, and `--topology-score-weight`. See the [Chart values reference](https://github.com/Project-HAMi/HAMi/blob/master/charts/hami/README.md#values).
+These values become `--topology-tier-labels`, `--topology-mode`, and `--topology-score-weight`. See the [Chart values reference](https://github.com/Project-HAMi/HAMi/blob/master/charts/hami/README.md#values).
 
-## Opt a Pod in
+## Request it on the Pod
 
-Set topology annotations on the Pod. For a Job or Deployment, put them on `spec.template.metadata`. Annotation values must be strings.
+Put the annotations on the Pod. For a Job or Deployment, that is `spec.template.metadata`. Values must be strings.
 
 | Annotation | Purpose |
 | --- | --- |
-| `hami.io/topology-mode` | `"soft"` or `"hard"`. Overrides `scheduler.topology.mode`. A mode without a tier asks for ranking only. |
-| `hami.io/topology-highest-tier-allowed` | Integer LCA cap used by hard mode and by gang admission. Soft mode ignores the cap and only ranks closer nodes higher. |
-| `hami.io/topology-group` | Optional group name. Without it, the scheduler uses the native scheduling group, then PodGroup, JobSet, Volcano, Kubeflow, and `job-name` labels, then the controlling owner. |
-| `hami.io/topology-gang-size` | Number of Pods that must fit together in one allowed domain before the first Pod binds. Used in hard mode when the value is greater than `1`. |
+| `hami.io/topology-mode` | `"soft"` or `"hard"`. Overrides `scheduler.topology.mode`. A mode with no tier only changes ranking. |
+| `hami.io/topology-highest-tier-allowed` | Highest tier hard mode may use, for example `"1"` for the rack. Soft mode ignores this and only prefers closer nodes. |
+| `hami.io/topology-group` | Optional group name. If you leave it out, HAMi uses the scheduling group, then PodGroup, JobSet, Volcano, Kubeflow, and `job-name` labels, then the owner. |
+| `hami.io/topology-gang-size` | How many Pods must fit in one allowed domain before the first Pod binds. Hard mode uses this when the value is greater than `1`. |
 
-A Pod opts in when it sets `hami.io/topology-mode` or `hami.io/topology-highest-tier-allowed`. Gang size alone does not enable the feature.
+A Pod turns this on with `hami.io/topology-mode` or `hami.io/topology-highest-tier-allowed`. Setting only `hami.io/topology-gang-size` does nothing.
 
 ### Soft placement
 
-This Job prefers to keep workers in the same rack, and still schedules them when that rack is full:
+This Job prefers to keep the workers in the same rack. If that rack is full, the Pods still schedule:
 
 ```yaml
 apiVersion: batch/v1
@@ -75,6 +73,7 @@ spec:
         hami.io/topology-mode: "soft"
     spec:
       schedulerName: hami-scheduler
+      restartPolicy: Never
       containers:
         - name: worker
           image: ubuntu:22.04
@@ -86,7 +85,7 @@ spec:
 
 ### Hard placement with gang admission
 
-This Job requires every worker to land in the same rack. The scheduler checks that one rack can hold all four Pods before it binds the first one:
+This Job requires every worker to land in the same rack. HAMi checks that one rack can hold all four Pods before it binds the first one:
 
 ```yaml
 apiVersion: batch/v1
@@ -103,6 +102,7 @@ spec:
         hami.io/topology-gang-size: "4"
     spec:
       schedulerName: hami-scheduler
+      restartPolicy: Never
       containers:
         - name: worker
           image: ubuntu:22.04
@@ -112,13 +112,13 @@ spec:
               nvidia.com/gpu: 1
 ```
 
-The example assumes `tierLabels` is `hami.io/rackid,hami.io/superpodid`, so `"1"` is the rack. Use `"2"` to allow the whole SuperPod. Replace the image, command, and device resource with those of your workload.
+The hard example assumes `tierLabels` is `hami.io/rackid,hami.io/superpodid`, so `"1"` means the rack. Use `"2"` if the whole SuperPod is fine. Change the image, command, and device resource for your job.
 
-Hard mode rejects a node that is missing the labels needed to prove it is inside the allowed domain. Soft mode still considers that node and gives it no locality bonus.
+In hard mode, a node that is missing the needed labels is rejected. In soft mode, that node can still be used, but it gets no locality bonus.
 
-## Relationship to inference convergence
+## Inference jobs that already use podAffinity
 
-Inference services that already pin replicas with `podAffinity` on `hami.io/superpodid` can keep that path. Topology-aware scheduling uses the same node labels for distributed jobs that opt in with the annotations above. The two features share the node contract and apply to different workloads.
+If an inference service already pins replicas with `podAffinity` on `hami.io/superpodid`, leave that as it is. Topology-aware scheduling uses the same node labels, but only for jobs that set the annotations above.
 
 ## Learn more
 

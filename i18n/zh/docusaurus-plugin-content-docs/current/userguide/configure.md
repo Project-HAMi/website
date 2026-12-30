@@ -44,7 +44,7 @@ scheduler:
 
 ### 跨节点拓扑感知调度 {#topology-aware-scheduling}
 
-在 `scheduler.topology.tierLabels` 列出描述织物的节点 label 之前，跨节点拓扑放置保持关闭。随后由 Pod 通过拓扑注解选择启用。label、模式和 gang 示例见[拓扑感知调度](./topology-aware-scheduling.md)。
+把机架或 SuperPod 对应的节点 label 写进 `scheduler.topology.tierLabels`。这份列表为空时，跨节点放置保持关闭。打开之后，每个 Pod 仍要自己加拓扑注解。label、模式和示例见[拓扑感知调度](./topology-aware-scheduling.md)。
 
 镜像、CPU 和内存资源、Webhook 范围、证书、服务端口和监控通常可以保留默认配置。需要调整时，在 [Chart values 参数表](https://github.com/Project-HAMi/HAMi/blob/master/charts/hami/README.md#values)中查找 `global.*`、`scheduler.*` 和 `prometheus.*`。
 
@@ -264,10 +264,10 @@ kubectl -n <namespace> rollout status daemonset/hami-device-plugin --timeout=5m
 | label | `hami.io/webhook` | `"ignore"` 跳过 HAMi Webhook，不再自动填入调度器及设备默认值。 |
 | annotation | `hami.io/node-scheduler-policy` | `"binpack"` 或 `"spread"`，覆盖全局节点策略。 |
 | annotation | `hami.io/gpu-scheduler-policy` | 覆盖节点内设备策略，如 `"binpack"`、`"spread"`。 |
-| annotation | `hami.io/topology-mode` | `"soft"` 或 `"hard"`，让该 Pod 启用跨节点拓扑调度。 |
-| annotation | `hami.io/topology-highest-tier-allowed` | hard 拓扑模式的 LCA 上限整数，例如 `"1"`。 |
-| annotation | `hami.io/topology-group` | 可选的拓扑组名。 |
-| annotation | `hami.io/topology-gang-size` | hard 拓扑模式下必须一起放下的 Pod 数量，例如 `"4"`。 |
+| annotation | `hami.io/topology-mode` | `"soft"` 或 `"hard"`。给这个 Pod 打开跨节点拓扑调度。 |
+| annotation | `hami.io/topology-highest-tier-allowed` | hard 模式允许的最高层级，例如 `"1"`。 |
+| annotation | `hami.io/topology-group` | 可选。应放在一起的 Pod 组名。 |
+| annotation | `hami.io/topology-gang-size` | hard 模式下必须一起放下的 Pod 数量，例如 `"4"`。 |
 | annotation | `nvidia.com/use-gpuuuid` / `nvidia.com/nouse-gpuuuid` | 指定允许或排除的 GPU UUID，多个值以逗号分隔。 |
 | annotation | `nvidia.com/use-gputype` / `nvidia.com/nouse-gputype` | 指定允许或排除的 GPU 型号，如 `"A100,Tesla V100"`。 |
 | annotation | `nvidia.com/vgpu-mode` | 选择 `"hami-core"` 或 `"mig"` 模式。 |
@@ -296,7 +296,7 @@ spec:
 
 示例假设使用默认资源名称、`memoryFactor: 1`，且 Webhook 已启用；镜像和命令按业务替换。资源数量仍需在容器 `resources` 中申请，注解不能代替资源请求。
 
-更多策略见[调度策略](./nvidia-device/scheduling-policy.md)，跨节点拓扑注解见[拓扑感知调度](./topology-aware-scheduling.md)，厂商专用注解见各厂商设备指南。`nvidia.com/*` 注解不通用于其他厂商。HAMi 自动写入的设备分配和绑定状态注解由组件维护，不应复制到新 Pod 或手工修改。
+更多策略见[调度策略](./nvidia-device/scheduling-policy.md)，跨节点注解见[拓扑感知调度](./topology-aware-scheduling.md)，厂商专用注解见各厂商设备指南。`nvidia.com/*` 注解不通用于其他厂商。HAMi 自动写入的设备分配和绑定状态注解由组件维护，不应复制到新 Pod 或手工修改。
 
 ## 容器配置：环境变量 {#container-environment}
 

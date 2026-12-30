@@ -63,7 +63,7 @@ metadata:
 
 ## 跨节点拓扑
 
-`topology-aware` GPU 策略在一台机器上选卡。HAMi 还可以把同一分布式任务的 Pod 放在同一机架或 SuperPod 内。该路径使用 `hami.io/rackid`、`hami.io/superpodid` 等节点 label，并由 Pod 通过拓扑注解选择启用。见[拓扑感知调度](../userguide/topology-aware-scheduling.md)。
+`topology-aware` 在一台机器上选卡。HAMi 还可以把同一任务的 Pod 放在同一机架或 SuperPod 里。先给节点打上 `hami.io/rackid`、`hami.io/superpodid` 这类 label，再在需要的 Pod 上加拓扑注解。见[拓扑感知调度](../userguide/topology-aware-scheduling.md)。
 
 ## 了解更多
 
