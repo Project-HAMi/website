@@ -9,6 +9,8 @@ import FeatureSupport from '@site/src/components/FeatureSupport';
 
 Allocate a percentage of device core resources by specifying resource `hygon.com/hcucores`. Optional, each unit of `hygon.com/hcucores` equals 1% of device cores.
 
+Set `hygon.com/hcumem` too, the device plugin rejects `hygon.com/hcucores` without it.
+
 ```yaml
 resources:
   limits:
