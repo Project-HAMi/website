@@ -26,7 +26,10 @@ export const STAR_REPOSITORIES_TITLE = STAR_REPOSITORIES.join(" + ");
 const REPOS_URL = "https://api.github.com/orgs/Project-HAMi/repos?type=public&per_page=100";
 const CACHE_KEY = "hami_github_ecosystem_stars_v1";
 const CACHE_TTL = 60 * 60 * 1000;
-const FALLBACK_STARS = 6462; // Combined total on 2026-12-28.
+
+function isStarCount(value) {
+  return Number.isSafeInteger(value) && value >= 0;
+}
 
 export async function fetchGitHubStars() {
   const remaining = new Set(STAR_REPOSITORIES.map((name) => name.toLowerCase()));
@@ -39,7 +42,7 @@ export async function fetchGitHubStars() {
 
     for (const { name, stargazers_count: stars } of await response.json()) {
       if (!remaining.delete(name.toLowerCase())) continue;
-      if (!Number.isSafeInteger(stars) || stars < 0) throw new Error(`Invalid stars for ${name}`);
+      if (!isStarCount(stars)) throw new Error(`Invalid stars for ${name}`);
       total += stars;
     }
     if (!remaining.size) return total;
@@ -49,53 +52,72 @@ export async function fetchGitHubStars() {
   }
 }
 
-function readCache() {
+async function readOrFetchStars() {
   try {
-    const entry = JSON.parse(window.localStorage.getItem(CACHE_KEY));
-    if (
-      Number.isSafeInteger(entry?.total) &&
-      entry.total >= 0 &&
-      Number.isFinite(entry.updatedAt)
-    ) {
-      return entry;
+    const { total, updatedAt } = JSON.parse(window.localStorage.getItem(CACHE_KEY)) ?? {};
+    const age = Date.now() - updatedAt;
+    if (isStarCount(total) && Number.isFinite(updatedAt) && age >= 0 && age < CACHE_TTL) {
+      return { total, updatedAt };
     }
   } catch {
-    // Storage may be blocked or contain invalid JSON.
+    // Storage may be unavailable or contain malformed JSON.
   }
-  return null;
+
+  const entry = { total: await fetchGitHubStars(), updatedAt: Date.now() };
+  try {
+    window.localStorage.setItem(CACHE_KEY, JSON.stringify(entry));
+  } catch {
+    // The live total is still usable without storage.
+  }
+  return entry;
 }
 
-// The navbar and home page can mount at different times and share one refresh.
+// Share the result and expiry timer even when the navbar mounts after the homepage.
 const listeners = new Set();
-let cached;
-let refreshing = false;
+let starCount = null;
+let refreshTimer;
+let pending;
 
-async function refreshStars() {
-  if (refreshing || (cached && Date.now() - cached.updatedAt < CACHE_TTL)) return;
-  refreshing = true;
-  try {
-    const total = await fetchGitHubStars();
-    cached = { total, updatedAt: Date.now() };
-    for (const notify of listeners) notify();
-    window.localStorage.setItem(CACHE_KEY, JSON.stringify(cached));
-  } catch {
-    // Keep the last complete total in memory on API or storage failures.
-  } finally {
-    refreshing = false;
-  }
+function publish(value) {
+  if (starCount === value) return;
+  starCount = value;
+  for (const notify of listeners) notify();
+}
+
+export function refreshStars() {
+  if (pending) return pending;
+  clearTimeout(refreshTimer);
+  publish(null);
+
+  pending = readOrFetchStars()
+    .catch(() => null)
+    .then((entry) => {
+      pending = null;
+      if (entry && listeners.size) {
+        refreshTimer = setTimeout(refreshStars, entry.updatedAt + CACHE_TTL - Date.now());
+        publish(entry.total);
+      }
+      return entry;
+    });
+  return pending;
 }
 
 function subscribe(notify) {
   listeners.add(notify);
-  cached ??= readCache();
-  refreshStars();
-  return () => listeners.delete(notify);
+  if (listeners.size === 1) refreshStars();
+  return () => {
+    listeners.delete(notify);
+    if (!listeners.size) {
+      clearTimeout(refreshTimer);
+      starCount = null;
+    }
+  };
 }
 
 export function useGitHubStars() {
   return useSyncExternalStore(
     subscribe,
-    () => cached?.total ?? FALLBACK_STARS,
-    () => FALLBACK_STARS,
+    () => starCount,
+    () => null,
   );
 }

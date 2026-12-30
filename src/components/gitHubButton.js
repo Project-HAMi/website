@@ -20,7 +20,7 @@ const GhButton = ({ className }) => {
         <span>Stars</span>
       </span>
       <span className="githubStarButton__count" title={STAR_REPOSITORIES_TITLE}>
-        {stars.toLocaleString("en-US")}
+        {stars?.toLocaleString("en-US") ?? "-"}
       </span>
     </a>
   );

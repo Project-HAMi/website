@@ -153,29 +153,33 @@ const SURVEY_URL_EN = "https://forms.gle/n2AqS4to3sum5xzJ9";
 const SURVEY_URL_ZH = "https://dynamia-ai.feishu.cn/share/base/form/shrcnI1cfFqgx3jWQ76U3HUhwhQ";
 
 function formatCompactNumber(value) {
-  if (!Number.isFinite(value)) return "--";
+  if (!Number.isFinite(value)) return "-";
   if (value >= 1000000) return `${(value / 1000000).toFixed(1).replace(/\.0$/, "")}M`;
   if (value >= 1000) return `${(value / 1000).toFixed(1).replace(/\.0$/, "")}K`;
   return `${Math.round(value)}`;
 }
 
 function useCountUp(target, duration = 900) {
-  const [progress, setProgress] = useState(0);
+  const [displayValue, setDisplayValue] = useState(0);
 
   useEffect(() => {
+    if (!Number.isFinite(target) || target <= 0) {
+      setDisplayValue(0);
+      return;
+    }
     let frameId;
     const start = performance.now();
     const tick = (now) => {
-      const fraction = Math.min((now - start) / duration, 1);
-      setProgress(1 - (1 - fraction) * (1 - fraction));
-      if (fraction < 1) frameId = requestAnimationFrame(tick);
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - (1 - progress) * (1 - progress);
+      setDisplayValue(Math.round(target * eased));
+      if (progress < 1) frameId = requestAnimationFrame(tick);
     };
     frameId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frameId);
-  }, [duration]);
+  }, [target, duration]);
 
-  // A refreshed star total should not restart the animation from zero.
-  return Math.round(target * progress);
+  return displayValue;
 }
 
 function pickLocalized(locale, textObj) {
@@ -198,7 +202,6 @@ export default function Home() {
   const hamiHorizontalLogoDark = withBaseUrl("img/hami-horizontal-color-white.svg");
   const contributorsCount = useCountUp(500);
   const contributorCountries = useCountUp(27);
-  const starsCountDisplay = useCountUp(starsCount);
   const dockerPullsDisplay = useCountUp(dockerPulls);
 
   /* ── scroll-reveal via IntersectionObserver ── */
@@ -726,9 +729,7 @@ export default function Home() {
                     <FontAwesomeIcon icon={faCircleInfo} />
                   </a>
                 </div>
-                <span title={STAR_REPOSITORIES_TITLE}>
-                  {formatCompactNumber(starsCountDisplay)}
-                </span>
+                <span title={STAR_REPOSITORIES_TITLE}>{formatCompactNumber(starsCount)}</span>
               </article>
               <article className={styles.communityMetricCard}>
                 <div className={styles.communityMetricHead}>

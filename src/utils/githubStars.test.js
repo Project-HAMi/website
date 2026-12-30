@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fetchGitHubStars, STAR_REPOSITORIES } from "./githubStars.js";
+import { fetchGitHubStars, refreshStars, STAR_REPOSITORIES } from "./githubStars.js";
 
 const expectedNames = [
   "HAMi",
@@ -72,4 +72,38 @@ test("rejects invalid counts and GitHub rate limits", async (t) => {
   await assert.rejects(fetchGitHubStars(), /Invalid stars/);
   request.mock.mockImplementation(async () => new Response(null, { status: 403 }));
   await assert.rejects(fetchGitHubStars(), /403/);
+});
+
+test("shares one request and preserves a real zero total without local storage", async (t) => {
+  const request = t.mock.method(globalThis, "fetch", async () =>
+    Response.json(expectedNames.map((name) => ({ name, stargazers_count: 0 }))),
+  );
+  const [navbar, homepage] = await Promise.all([refreshStars(), refreshStars()]);
+  assert.equal(request.mock.callCount(), 1);
+  assert.equal(navbar.total, 0);
+  assert.equal(homepage.total, 0);
+});
+
+test("never falls back to stale data when a refresh fails or returns a partial list", async (t) => {
+  const now = Date.now();
+  t.mock.method(Date, "now", () => now);
+  const entry = { total: 1234, updatedAt: now - 3_600_000 + 1 };
+  const setItem = t.mock.fn();
+  globalThis.window = { localStorage: { getItem: () => JSON.stringify(entry), setItem } };
+  t.after(() => delete globalThis.window);
+
+  const request = t.mock.method(
+    globalThis,
+    "fetch",
+    async () => new Response(null, { status: 403 }),
+  );
+  assert.deepEqual(await refreshStars(), entry);
+  assert.equal(request.mock.callCount(), 0);
+
+  entry.updatedAt -= 1;
+  assert.equal(await refreshStars(), null);
+  request.mock.mockImplementation(async () => Response.json(repos.slice(1)));
+  assert.equal(await refreshStars(), null);
+  assert.equal(request.mock.callCount(), 2);
+  assert.equal(setItem.mock.callCount(), 0);
 });
