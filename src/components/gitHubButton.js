@@ -4,7 +4,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGithub } from "@fortawesome/free-brands-svg-icons";
 
 const STAR_CACHE_KEY = "hami_github_stars";
-const STAR_FALLBACK = "3,100";
+const STAR_FALLBACK = "5,700";
 
 function formatNumber(value) {
   try {
