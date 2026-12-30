@@ -1,0 +1,324 @@
+.carousel {
+  display: grid;
+  position: relative;
+  isolation: isolate;
+}
+
+.product,
+.banner {
+  display: grid;
+  grid-area: 1 / 1;
+  min-width: 0;
+  align-items: center;
+  transition: opacity 350ms ease;
+}
+
+.product[inert],
+.banner[inert] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #f5f7fa;
+  background:
+    radial-gradient(ellipse 40% 54% at 92% 110%, #ffffff 8%, #3ddc97 42%, transparent 100%),
+    radial-gradient(ellipse 40% 96% at 95% 60%, #08883b, transparent),
+    radial-gradient(ellipse 50% 66% at 0 115%, #08883b, transparent),
+    linear-gradient(rgba(8, 136, 59, 0.18), transparent 50%, rgba(8, 136, 59, 0.18)), #0b0f14;
+}
+
+.banner::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(circle, rgba(163, 230, 53, 0.27) 1.8px, transparent 2.6px) 0 0 / 12px
+    12px;
+  mask-image:
+    radial-gradient(ellipse 35% 28% at 0% 8%, #ffffff, transparent),
+    radial-gradient(ellipse 50% 40% at 95% 12%, #ffffff, transparent),
+    radial-gradient(ellipse 53% 26% at 32% 105%, #ffffff, transparent);
+}
+
+.inner {
+  position: relative;
+  width: min(1376px, 85%);
+  margin: auto;
+  padding: 54px 0 64px;
+}
+
+.copy {
+  width: 49%;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 500 0.875rem/1.5 var(--hami-font-mono);
+  letter-spacing: 0.1em;
+  color: #d9f99d;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #a3e635;
+}
+
+.copy h2 {
+  color: inherit;
+  font-size: clamp(4.1rem, 7.1vw, 6.5rem);
+  font-weight: 700;
+  letter-spacing: -0.065em;
+  line-height: 1.04;
+  margin: 18px 0 20px -0.04em;
+}
+
+.copy h2:lang(zh) {
+  font-size: clamp(3.5rem, 5.8vw, 5.25rem);
+  letter-spacing: -0.035em;
+  line-height: 1.18;
+}
+
+.copy h2 span {
+  display: block;
+  width: max-content;
+  padding-right: 0.09em;
+  font-size: clamp(4.1rem, 7.1vw, 6.5rem);
+  letter-spacing: -0.065em;
+  background: linear-gradient(115deg, #d9f99d, #a3e635 24%, #35e37b 57%, #3ddc97);
+  background-clip: text;
+  color: transparent;
+}
+
+.copy p {
+  margin: 0 0 28px;
+  max-width: 25em;
+  font-size: clamp(1rem, 1.3vw, 1.18rem);
+  line-height: 1.65;
+  white-space: pre-line;
+  text-wrap: balance;
+  color: #d5dee8;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 22px;
+  min-height: 50px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 40px;
+  color: inherit;
+  font-weight: 600;
+}
+
+.links a:first-child {
+  background: #d9f99d;
+  color: #0f1722;
+  border-color: transparent;
+}
+
+.links a:hover {
+  text-decoration: none;
+  border-color: #d9f99d;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.links a:first-child:hover {
+  background: #ffffff;
+}
+
+.links a:last-child svg:last-child {
+  color: #d9f99d;
+  font-size: 0.82em;
+}
+
+.art {
+  position: absolute;
+  top: 50%;
+  left: 73%;
+  transform: translate(-50%, -50%);
+  width: min(54%, 650px);
+  height: auto;
+  pointer-events: none;
+}
+
+.controls {
+  position: absolute;
+  inset: auto 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  pointer-events: none;
+}
+
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 38px;
+  padding: 0;
+  border: none;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  font-size: 0.85rem;
+}
+
+.indicator::before {
+  content: "";
+  width: 22px;
+  height: 4px;
+  border-radius: 6px;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+.indicator[aria-current="true"]::before {
+  background: #d9f99d;
+  width: 32px;
+  opacity: 1;
+}
+
+.controls button:hover,
+.indicator:hover::before {
+  color: #d9f99d;
+  opacity: 1;
+}
+
+.controls button:focus-visible,
+.links a:focus-visible {
+  outline: 2px solid #35e37b;
+  outline-offset: 2px;
+}
+
+@media (min-width: 1540px) {
+  .controls {
+    inset: 0;
+    align-items: end;
+    padding-bottom: 10px;
+  }
+
+  .controls button:first-child,
+  .controls button:last-child {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(11, 15, 20, 0.32);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .controls button:first-child {
+    left: 1.5vw;
+  }
+  .controls button:last-child {
+    right: 1.5vw;
+  }
+}
+
+@media (max-width: 1100px) {
+  .links a {
+    padding: 0 15px;
+    min-height: 44px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 996px) {
+  .inner {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    width: 92%;
+    padding: 40px 0 56px;
+  }
+  .copy {
+    width: 100%;
+  }
+  .copy h2 span {
+    margin-inline: auto;
+    padding-left: 0.09em;
+  }
+  .eyebrow,
+  .links {
+    justify-content: center;
+  }
+  .copy p {
+    margin-inline: auto;
+    max-width: 21em;
+  }
+  .art {
+    position: static;
+    transform: none;
+    width: min(100%, 520px);
+    margin-block: 0 -12px;
+  }
+  .carousel .product {
+    padding-bottom: 58px;
+  }
+  .banner {
+    background:
+      radial-gradient(ellipse 100% 43% at 110% 97%, #3ddc97, transparent),
+      radial-gradient(ellipse 100% 60% at 0% 80%, rgba(8, 136, 59, 0.55), transparent), #0b0f14;
+  }
+}
+
+@media (max-width: 480px) {
+  .copy p {
+    font-size: 0.93rem;
+    margin-bottom: 20px;
+  }
+  .copy h2 {
+    margin-block: 12px 16px;
+  }
+  .links {
+    gap: 8px;
+  }
+  .links a {
+    font-size: clamp(0.72rem, 3.5vw, 0.9rem);
+    padding: 0 9px;
+    gap: 5px;
+  }
+  .links a:last-child svg:last-child {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .copy p:lang(zh) {
+    font-size: 0.875rem;
+  }
+  .links {
+    gap: 6px;
+  }
+  .links a {
+    padding-inline: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product,
+  .banner {
+    transition: none;
+  }
+}
