@@ -193,7 +193,7 @@ export default function Home() {
   const { i18n } = useDocusaurusContext();
   const { withBaseUrl } = useBaseUrlUtils();
   const isZh = i18n.currentLocale === "zh";
-  const [starsCount, setStarsCount] = useState(3100);
+  const [starsCount, setStarsCount] = useState(5700);
   // Static: Docker Hub's API sends no CORS header, so it cannot be read from the browser.
   const dockerPulls = 700000;
   const kubernetesLogo = withBaseUrl("img/kubernetes-logo.svg");
