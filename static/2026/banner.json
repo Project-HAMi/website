@@ -1,0 +1,22 @@
+{
+  "en": {
+    "href": "https://yearbook.project-hami.io/2026/",
+    "title": "2026",
+    "name": "Yearbook",
+    "eyebrow": "HAMi Community",
+    "cta": "Read the yearbook",
+    "image": "/2026/globe.avif",
+    "description": "A year of sharing GPUs on Kubernetes, told by the people who built HAMi.",
+    "wrapped": "Get my Wrapped"
+  },
+  "zh": {
+    "href": "https://yearbook.project-hami.io/2026/zh",
+    "title": "2026",
+    "name": "社区年鉴",
+    "eyebrow": "HAMi 社区",
+    "cta": "翻阅年鉴",
+    "image": "/2026/globe.avif",
+    "description": "这一年，我们一起给 HAMi 带来了哪些变化？\n翻开年鉴，看看大家的故事。",
+    "wrapped": "个人年度报告"
+  }
+}

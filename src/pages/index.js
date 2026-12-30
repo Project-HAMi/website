@@ -26,6 +26,7 @@ import ContributorsList from "../components/contributorsList";
 import LogoWall from "../components/logoWall";
 import BeforeAfterComparison from "../components/BeforeAfterComparison";
 import RuntimeComparison from "../components/RuntimeComparison";
+import HeroCarousel from "../components/HeroCarousel";
 import adoptersData from "../data/adopters.json";
 import ecosystemData from "../data/ecosystem.json";
 import technicalPartnersData from "../data/technicalPartners";
@@ -265,7 +266,7 @@ export default function Home() {
       }
     >
       <main>
-        <section className={clsx(styles.hero, "hami-shell-bg")}>
+        <HeroCarousel className={clsx(styles.hero, "hami-shell-bg")}>
           <div className={styles.heroContainer}>
             <div className={styles.heroContent}>
               <div>
@@ -485,7 +486,7 @@ export default function Home() {
               </div>
             </div>
           </div>
-        </section>
+        </HeroCarousel>
 
         <section ref={addRevealRef} className={clsx(styles.cncfSection, styles.reveal)}>
           <div className="container">
