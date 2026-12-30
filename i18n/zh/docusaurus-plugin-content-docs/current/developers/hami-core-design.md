@@ -52,4 +52,8 @@ HAMi-core 通过劫持 CUDA 运行时库（`libcudart.so`）与 CUDA 驱动库�
 
    如果设置了 `CUDA_DEVICE_MEMORY_SHARED_CACHE` 或 `POD_UID`·`CONTAINER_NAME`，则必须将其与环境变量一起传递，以读取与作业相同的缓存。
 
+   ```bash
+   (unset LD_PRELOAD CUDA_DEVICE_MEMORY_LIMIT CUDA_DEVICE_MEMORY_SHARED_CACHE POD_UID CONTAINER_NAME; srun --jobid=<SLURM_JOB_ID> --overlap --export=ALL,LD_PRELOAD=<path>,CUDA_DEVICE_MEMORY_LIMIT=<value>,CUDA_DEVICE_MEMORY_SHARED_CACHE=<cache_path> nvidia-smi --query-gpu=index,memory.used,memory.total --format=csv)
+   ```
+
    HAMi-core 信息会输出到标准错误（stderr），因此可以通过 `2>/dev/null` 来隐藏它。

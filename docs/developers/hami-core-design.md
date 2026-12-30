@@ -52,4 +52,8 @@ HAMi-core works by intercepting API calls between the CUDA Runtime (`libcudart.s
 
    If you have set `CUDA_DEVICE_MEMORY_SHARED_CACHE`, `POD_UID`, or `CONTAINER_NAME`, you must pass the same values to the environment variable to read the cache.
 
+   ```bash
+   (unset LD_PRELOAD CUDA_DEVICE_MEMORY_LIMIT CUDA_DEVICE_MEMORY_SHARED_CACHE POD_UID CONTAINER_NAME; srun --jobid=<SLURM_JOB_ID> --overlap --export=ALL,LD_PRELOAD=<path>,CUDA_DEVICE_MEMORY_LIMIT=<value>,CUDA_DEVICE_MEMORY_SHARED_CACHE=<cache_path> nvidia-smi --query-gpu=index,memory.used,memory.total --format=csv)
+   ```
+
    The HAMi-core information is output to stderr, so it can be hidden using `2>/dev/null`.
