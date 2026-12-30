@@ -7,8 +7,6 @@ import {
   faArrowUpRightFromSquare,
   faChevronLeft,
   faChevronRight,
-  faPause,
-  faPlay,
 } from "@fortawesome/free-solid-svg-icons";
 import styles from "./HeroCarousel.module.css";
 
@@ -55,7 +53,7 @@ function RotatingHero({ className, banner, zh, children }) {
   const touch = useRef(null);
   const [failed, setFailed] = useState(false);
   const [yearbook, setYearbook] = useState(true);
-  const [paused, setPaused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const flip = () => setYearbook((current) => !current);
@@ -64,17 +62,17 @@ function RotatingHero({ className, banner, zh, children }) {
     // An image can finish loading (or fail) before hydration.
     if (art.current.complete && !art.current.naturalWidth) setFailed(true);
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setPaused(motion.matches);
+    const update = () => setReducedMotion(motion.matches);
     update();
     motion.addEventListener("change", update);
     return () => motion.removeEventListener("change", update);
   }, []);
 
   useEffect(() => {
-    if (failed || paused || hovered || focused) return;
+    if (failed || reducedMotion || hovered || focused) return;
     const timer = window.setTimeout(flip, SLIDE_MS);
     return () => window.clearTimeout(timer);
-  }, [failed, paused, hovered, focused, yearbook]);
+  }, [failed, reducedMotion, hovered, focused, yearbook]);
 
   if (failed) return <section className={className}>{children}</section>;
 
@@ -87,9 +85,6 @@ function RotatingHero({ className, banner, zh, children }) {
     const dy = Math.abs(end.clientY - start.clientY);
     if (dx > 42 && dx > dy * 1.35) flip();
   }
-
-  const pauseLabel = zh ? "暂停播放" : "Pause";
-  const playLabel = zh ? "播放" : "Play";
 
   return (
     <section
@@ -158,13 +153,6 @@ function RotatingHero({ className, banner, zh, children }) {
             onClick={() => setYearbook(index === 0)}
           />
         ))}
-        <button
-          type="button"
-          aria-label={paused ? playLabel : pauseLabel}
-          onClick={() => setPaused(!paused)}
-        >
-          <FontAwesomeIcon icon={paused ? faPlay : faPause} />
-        </button>
         <button type="button" aria-label={zh ? "下一页" : "Next page"} onClick={flip}>
           <FontAwesomeIcon icon={faChevronRight} />
         </button>
