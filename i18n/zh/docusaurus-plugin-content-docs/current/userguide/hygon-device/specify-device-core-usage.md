@@ -14,5 +14,6 @@ import FeatureSupport from '@site/src/components/FeatureSupport';
 resources:
   limits:
     hygon.com/hcunum: 1 # 请求 1 个 HCU
+    hygon.com/hcumem: 2000 # 每个 HCU 分配 2000 MiB 显存
     hygon.com/hcucores: 15 # 每个 HCU 分配 15% 的设备核心
 ```

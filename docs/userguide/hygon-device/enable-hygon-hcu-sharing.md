@@ -78,7 +78,7 @@ spec:
 You need to enable vHCU inside the container to use it.
 
 ```bash
-source /opt/hygondriver/env.sh
+source /opt/hyhal/env.sh
 ```
 
 Check if you have successfully enabled vHCU by using the following command:
@@ -100,6 +100,4 @@ Launch your HCU tasks like you usually do
 
 ## Notes
 
-1. HCU-sharing in init container is not supported, pods with "hygon.com/hcumem" in init container will never be scheduled.
-
-2. Only one vhcu can be acquired per container. If you want to mount multiple hcu devices, then you should not set `hygon.com/hcumem` or `hygon.com/hcucores`
+1.  Only one vhcu can be acquired per container. If you want to mount multiple hcu devices, then you should not set `hygon.com/hcumem` or `hygon.com/hcucores`

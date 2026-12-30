@@ -78,7 +78,7 @@ spec:
 使用 vHCU 首先需要激活虚拟环境
 
 ```bash
-source /opt/hygondriver/env.sh
+source /opt/hyhal/env.sh
 ```
 
 随后，使用 hy-smi 指令查看虚拟设备是否已经激活
@@ -100,6 +100,4 @@ Device 0:
 
 ## 注意事项
 
-1. 在 init container 中无法使用 HCU 复用功能，否则该任务不会被调度
-
-2. 每个容器最多只能使用一个虚拟 HCU 设备，如果你希望在容器中挂载多个 HCU 设备，则不能使用`hygon.com/hcumem`和`hygon.com/hcucores`字段
+1.  每个容器最多只能使用一个虚拟 HCU 设备，如果你希望在容器中挂载多个 HCU 设备，则不能使用`hygon.com/hcumem`和`hygon.com/hcucores`字段
