@@ -2,7 +2,7 @@ import React from "react";
 import clsx from "clsx";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGithub } from "@fortawesome/free-brands-svg-icons";
-import { STAR_REPOSITORIES_TITLE, useGitHubStars } from "../utils/githubStars";
+import { useGitHubStars } from "../utils/githubStars";
 
 const GhButton = ({ className }) => {
   const stars = useGitHubStars();
@@ -19,9 +19,7 @@ const GhButton = ({ className }) => {
         <FontAwesomeIcon icon={faGithub} className="githubStarButton__icon" />
         <span>Stars</span>
       </span>
-      <span className="githubStarButton__count" title={STAR_REPOSITORIES_TITLE}>
-        {stars?.toLocaleString("en-US") ?? "-"}
-      </span>
+      <span className="githubStarButton__count">{stars?.toLocaleString("en-US") ?? "-"}</span>
     </a>
   );
 };

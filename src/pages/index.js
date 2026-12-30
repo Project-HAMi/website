@@ -26,7 +26,7 @@ import ContributorsList from "../components/contributorsList";
 import LogoWall from "../components/logoWall";
 import BeforeAfterComparison from "../components/BeforeAfterComparison";
 import RuntimeComparison from "../components/RuntimeComparison";
-import { STAR_REPOSITORIES_TITLE, useGitHubStars } from "../utils/githubStars";
+import { useGitHubStars } from "../utils/githubStars";
 import adoptersData from "../data/adopters.json";
 import ecosystemData from "../data/ecosystem.json";
 import technicalPartnersData from "../data/technicalPartners";
@@ -718,18 +718,8 @@ export default function Home() {
                     <FontAwesomeIcon icon={faStar} />
                   </span>
                   <strong>GitHub Stars</strong>
-                  <a
-                    className={styles.metricSourceHint}
-                    href="https://github.com/orgs/Project-HAMi/repositories"
-                    target="_blank"
-                    rel="noreferrer"
-                    data-source={isZh ? "数据来源：GitHub" : "Source: GitHub"}
-                    aria-label={isZh ? "查看 Stars 数据来源" : "View stars data source"}
-                  >
-                    <FontAwesomeIcon icon={faCircleInfo} />
-                  </a>
                 </div>
-                <span title={STAR_REPOSITORIES_TITLE}>{formatCompactNumber(starsCount)}</span>
+                <span>{formatCompactNumber(starsCount)}</span>
               </article>
               <article className={styles.communityMetricCard}>
                 <div className={styles.communityMetricHead}>

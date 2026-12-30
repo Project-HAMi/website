@@ -21,7 +21,6 @@ export const STAR_REPOSITORIES = [
   "dra-lib",
   "enflame-dra-driver",
 ];
-export const STAR_REPOSITORIES_TITLE = STAR_REPOSITORIES.join(" + ");
 
 const REPOS_URL = "https://api.github.com/orgs/Project-HAMi/repos?type=public&per_page=100";
 const CACHE_KEY = "hami_github_ecosystem_stars_v1";
