@@ -25,6 +25,7 @@ export const STAR_REPOSITORIES = [
 const REPOS_URL = "https://api.github.com/orgs/Project-HAMi/repos?type=public&per_page=100";
 const CACHE_KEY = "hami_github_ecosystem_stars_v1";
 const CACHE_TTL = 60 * 60 * 1000;
+const RETRY_INTERVAL = 5 * 60 * 1000;
 
 function isStarCount(value) {
   return Number.isSafeInteger(value) && value >= 0;
@@ -71,7 +72,7 @@ async function readOrFetchStars() {
   return entry;
 }
 
-// Share the result and expiry timer even when the navbar mounts after the homepage.
+// Share the result and refresh timer even when the navbar mounts after the homepage.
 const listeners = new Set();
 let starCount = null;
 let refreshTimer;
@@ -92,16 +93,17 @@ export function refreshStars() {
     .catch(() => null)
     .then((entry) => {
       pending = null;
-      if (entry && listeners.size) {
-        refreshTimer = setTimeout(refreshStars, entry.updatedAt + CACHE_TTL - Date.now());
-        publish(entry.total);
+      if (listeners.size) {
+        const delay = entry ? entry.updatedAt + CACHE_TTL - Date.now() : RETRY_INTERVAL;
+        refreshTimer = setTimeout(refreshStars, delay);
+        if (entry) publish(entry.total);
       }
       return entry;
     });
   return pending;
 }
 
-function subscribe(notify) {
+export function subscribeToStars(notify) {
   listeners.add(notify);
   if (listeners.size === 1) refreshStars();
   return () => {
@@ -115,7 +117,7 @@ function subscribe(notify) {
 
 export function useGitHubStars() {
   return useSyncExternalStore(
-    subscribe,
+    subscribeToStars,
     () => starCount,
     () => null,
   );

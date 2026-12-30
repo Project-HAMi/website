@@ -1,6 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fetchGitHubStars, refreshStars, STAR_REPOSITORIES } from "./githubStars.js";
+import {
+  fetchGitHubStars,
+  refreshStars,
+  STAR_REPOSITORIES,
+  subscribeToStars,
+} from "./githubStars.js";
 
 const expectedNames = [
   "HAMi",
@@ -106,4 +111,42 @@ test("never falls back to stale data when a refresh fails or returns a partial l
   assert.equal(await refreshStars(), null);
   assert.equal(request.mock.callCount(), 2);
   assert.equal(setItem.mock.callCount(), 0);
+});
+
+test("retries every five minutes while subscribed and resumes hourly refreshes on success", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"] });
+  const fiveMinutes = 5 * 60 * 1000;
+  const oneHour = 60 * 60 * 1000;
+  const unavailable = async () => new Response(null, { status: 503 });
+  const request = t.mock.method(globalThis, "fetch", unavailable);
+  const advance = async (ms) => {
+    t.mock.timers.tick(ms);
+    await new Promise(setImmediate);
+  };
+
+  const navbar = t.mock.fn();
+  const stopNavbar = subscribeToStars(navbar);
+  t.after(stopNavbar);
+  await advance(0);
+  const stopHomepage = subscribeToStars(() => {});
+  t.after(stopHomepage);
+  await advance(fiveMinutes - 1);
+  assert.equal(request.mock.callCount(), 1);
+  await advance(1);
+  assert.equal(request.mock.callCount(), 2);
+  assert.equal(navbar.mock.callCount(), 0);
+
+  stopHomepage();
+  request.mock.mockImplementation(async () => Response.json(repos));
+  await advance(fiveMinutes);
+  assert.equal(request.mock.callCount(), 3);
+  assert.equal(navbar.mock.callCount(), 1);
+  await advance(oneHour - 1);
+  assert.equal(request.mock.callCount(), 3);
+  request.mock.mockImplementation(unavailable);
+  await advance(1);
+  assert.equal(request.mock.callCount(), 4);
+  stopNavbar();
+  await advance(fiveMinutes);
+  assert.equal(request.mock.callCount(), 4);
 });
