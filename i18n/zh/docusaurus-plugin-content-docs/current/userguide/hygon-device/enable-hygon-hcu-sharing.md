@@ -100,4 +100,4 @@ Device 0:
 
 ## 注意事项
 
-1.  每个容器最多只能使用一个虚拟 HCU 设备，如果你希望在容器中挂载多个 HCU 设备，则不能使用`hygon.com/hcumem`和`hygon.com/hcucores`字段
+1. 每个容器最多只能使用一个虚拟 HCU 设备，如果你希望在容器中挂载多个 HCU 设备，则不能使用`hygon.com/hcumem`和`hygon.com/hcucores`字段
