@@ -106,7 +106,7 @@ test("host metrics use their native node label for filtering", () => {
   for (const [title, metric] of cases) {
     const panel = panelByTitle(title);
     assert.equal(panel.targets.length, 1);
-    assert.equal(panel.targets[0].expr, `${metric}{node=~"$node"}`);
+    assert.equal(panel.targets[0].expr, `${metric}{cluster=~"$cluster", node=~"$node"}`);
   }
 });
 
@@ -115,15 +115,18 @@ test("host section compares scheduler allocation with physical memory use", () =
   assert.deepEqual(
     panel.targets.map((target) => target.expr),
     [
-      'hami_gpu_memory_allocated_bytes{node=~"$node"}',
-      'hami_host_gpu_memory_used_bytes{node=~"$node"}',
+      'hami_gpu_memory_allocated_bytes{cluster=~"$cluster", node=~"$node"}',
+      'hami_host_gpu_memory_used_bytes{cluster=~"$cluster", node=~"$node"}',
     ],
   );
 });
 
 test("allocation ratio uses the metric's native fraction scale", () => {
   const panel = panelByTitle("Node GPU memory allocated ratio");
-  assert.equal(panel.targets[0].expr, 'hami_node_gpu_memory_allocated_ratio{node=~"$node"}');
+  assert.equal(
+    panel.targets[0].expr,
+    'hami_node_gpu_memory_allocated_ratio{cluster=~"$cluster", node=~"$node"}',
+  );
   assert.equal(panel.fieldConfig.defaults.unit, "percentunit");
   assert.equal(panel.fieldConfig.defaults.min, 0);
   assert.equal(panel.fieldConfig.defaults.max, 1);
@@ -248,7 +251,7 @@ test("cluster overview shows core allocation against core capacity", () => {
   assert.equal(panel.fieldConfig.defaults.unit, "percent");
   assert.equal(
     panel.targets[0].expr,
-    '100 * sum(hami_gpu_core_allocated_ratio{node=~"$node"}) / clamp_min(sum(hami_gpu_core_limit_ratio{node=~"$node"}), 1)',
+    '100 * sum(hami_gpu_core_allocated_ratio{cluster=~"$cluster", node=~"$node"}) / clamp_min(sum(hami_gpu_core_limit_ratio{cluster=~"$cluster", node=~"$node"}), 1)',
   );
   assert.equal(panel.gridPos.y, panelByTitle("GPU memory allocated %").gridPos.y);
 });
@@ -262,11 +265,11 @@ test("vGPU memory panel shows context and buffer side by side per container", ()
   const [context, buffer] = panel.targets.map((target) => target.expr);
   assert.match(
     context,
-    /^label_join\(hami_vgpu_memory_context_bytes\{namespace=~"\$namespace"\}, "container_device"/,
+    /^label_replace\(label_join\(hami_vgpu_memory_context_bytes\{cluster=~"\$cluster", namespace=~"\$namespace"\}, "container_device", "\/", "cluster"/,
   );
   assert.match(
     buffer,
-    /^label_join\(hami_vgpu_memory_buffer_bytes\{namespace=~"\$namespace"\}, "container_device"/,
+    /^label_replace\(label_join\(hami_vgpu_memory_buffer_bytes\{cluster=~"\$cluster", namespace=~"\$namespace"\}, "container_device", "\/", "cluster"/,
   );
   assert.deepEqual(
     panel.transformations.map((transformation) => transformation.id),
@@ -280,8 +283,8 @@ test("table shows time since each container last ran a kernel", () => {
   assert.deepEqual(
     panel.targets.map((target) => target.expr),
     [
-      'hami_container_last_kernel_elapsed_seconds{namespace=~"$namespace"}',
-      'hami_vgpu_memory_limit_bytes{namespace=~"$namespace"} and on (namespace, pod, container, vdevice_index) hami_container_last_kernel_elapsed_seconds{namespace=~"$namespace"}',
+      'hami_container_last_kernel_elapsed_seconds{cluster=~"$cluster", namespace=~"$namespace"}',
+      'hami_vgpu_memory_limit_bytes{cluster=~"$cluster", namespace=~"$namespace"} and on (cluster, namespace, pod, container, vdevice_index) hami_container_last_kernel_elapsed_seconds{cluster=~"$cluster", namespace=~"$namespace"}',
     ],
   );
   assert.match(panel.description, /never run a kernel/);
@@ -299,11 +302,11 @@ test("quota table compares used with limit for each namespace and resource", () 
   const panel = panelByTitle("Resource quota: used vs limit");
   assert.equal(panel.type, "table");
 
-  const used = 'hami_resource_quota_used{namespace=~"$namespace"}';
-  const limit = 'hami_resource_quota_limit{namespace=~"$namespace"}';
+  const used = 'hami_resource_quota_used{cluster=~"$cluster", namespace=~"$namespace"}';
+  const limit = 'hami_resource_quota_limit{cluster=~"$cluster", namespace=~"$namespace"}';
   assert.deepEqual(
     panel.targets.map((target) => target.expr),
-    [used, limit, `100 * ${used} / on (namespace, quota_name) clamp_min(${limit}, 1)`],
+    [used, limit, `100 * ${used} / on (cluster, namespace, quota_name) clamp_min(${limit}, 1)`],
   );
 
   assert.deepEqual(
@@ -311,6 +314,7 @@ test("quota table compares used with limit for each namespace and resource", () 
     ["filterFieldsByName", "merge", "organize"],
   );
   assert.deepEqual(panel.transformations[0].options.include.names, [
+    "cluster",
     "namespace",
     "quota_name",
     "Value #A",
@@ -336,7 +340,7 @@ test("MIG table joins each instance with its pod on mig_uuid", () => {
   assert.equal(panel.type, "table");
   assert.equal(
     panel.targets[0].expr,
-    'hami_node_gpu_mig_instance_info{node=~"$node"} * on (mig_uuid) group_left(namespace, pod, container) hami_mig_device_info{namespace=~"$namespace"}',
+    'hami_node_gpu_mig_instance_info{cluster=~"$cluster", node=~"$node"} * on (mig_uuid) group_left(namespace, pod, container) hami_mig_device_info{cluster=~"$cluster", namespace=~"$namespace"}',
   );
 
   const namespaceVariable = dashboard.templating.list.find(
@@ -351,7 +355,7 @@ test("MIG profile panel counts in-use instances for the selected nodes and names
   assert.equal(panel.targets[0].instant, true);
   assert.equal(
     panel.targets[0].expr,
-    'count by (profile) (hami_node_gpu_mig_instance_info{node=~"$node"} * on (mig_uuid) group_left (namespace) hami_mig_device_info{namespace=~"$namespace"})',
+    'count by (profile) (hami_node_gpu_mig_instance_info{cluster=~"$cluster", node=~"$node"} * on (mig_uuid) group_left (namespace) hami_mig_device_info{cluster=~"$cluster", namespace=~"$namespace"})',
   );
 });
 
@@ -361,11 +365,32 @@ test("core panel compares used with allocated cores per pod on a 0-100 scale", (
   assert.deepEqual(
     panel.targets.map((target) => target.expr),
     [
-      'sum by (device_uuid, namespace, pod) (hami_container_device_utilization_ratio{namespace=~"$namespace"})',
-      'sum by (device_uuid, namespace, pod) (hami_vgpu_core_allocated_ratio{namespace=~"$namespace"})',
+      'sum by (cluster, device_uuid, namespace, pod) (hami_container_device_utilization_ratio{cluster=~"$cluster", namespace=~"$namespace"})',
+      'sum by (cluster, device_uuid, namespace, pod) (hami_vgpu_core_allocated_ratio{cluster=~"$cluster", namespace=~"$namespace"})',
     ],
   );
   assert.equal(panel.fieldConfig.defaults.unit, "percent");
   assert.equal(panel.fieldConfig.defaults.min, 0);
   assert.equal(panel.fieldConfig.defaults.max, 100);
+});
+
+test("cluster variable filters every HAMi query and allows a missing cluster label", () => {
+  const variables = dashboard.templating.list;
+  const names = variables.map((variable) => variable.name);
+  assert.deepEqual(names, ["datasource", "cluster", "node", "namespace"]);
+
+  const cluster = variables[1];
+  assert.equal(cluster.includeAll, true);
+  assert.equal(cluster.multi, true);
+  // ".*" also matches series without a cluster label, as in single-cluster setups.
+  assert.equal(cluster.allValue, ".*");
+
+  for (const expression of targetExpressions) {
+    for (const [selector] of expression.matchAll(/\bhami_[a-z0-9_]+(?:\{[^}]*\})?/g)) {
+      assert.match(selector, /\{cluster=~"\$cluster"/, expression);
+    }
+  }
+  for (const variable of variables.slice(2)) {
+    assert.match(variable.query.query, /cluster=~"\$cluster"/, variable.name);
+  }
 });

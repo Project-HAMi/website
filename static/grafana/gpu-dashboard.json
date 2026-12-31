@@ -101,7 +101,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "count(hami_gpu_memory_limit_bytes{node=~\"$node\"})",
+          "expr": "count(hami_gpu_memory_limit_bytes{cluster=~\"$cluster\", node=~\"$node\"})",
           "instant": true,
           "legendFormat": "GPUs",
           "refId": "A"
@@ -162,7 +162,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum(hami_gpu_memory_limit_bytes{node=~\"$node\"})",
+          "expr": "sum(hami_gpu_memory_limit_bytes{cluster=~\"$cluster\", node=~\"$node\"})",
           "instant": true,
           "legendFormat": "Total",
           "refId": "A"
@@ -223,7 +223,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum(hami_gpu_memory_allocated_bytes{node=~\"$node\"})",
+          "expr": "sum(hami_gpu_memory_allocated_bytes{cluster=~\"$cluster\", node=~\"$node\"})",
           "instant": true,
           "legendFormat": "Allocated",
           "refId": "A"
@@ -294,7 +294,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "100 * sum(hami_gpu_memory_allocated_bytes{node=~\"$node\"}) / clamp_min(sum(hami_gpu_memory_limit_bytes{node=~\"$node\"}), 1)",
+          "expr": "100 * sum(hami_gpu_memory_allocated_bytes{cluster=~\"$cluster\", node=~\"$node\"}) / clamp_min(sum(hami_gpu_memory_limit_bytes{cluster=~\"$cluster\", node=~\"$node\"}), 1)",
           "instant": true,
           "legendFormat": "Allocated %",
           "refId": "A"
@@ -363,7 +363,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "100 * sum(hami_gpu_core_allocated_ratio{node=~\"$node\"}) / clamp_min(sum(hami_gpu_core_limit_ratio{node=~\"$node\"}), 1)",
+          "expr": "100 * sum(hami_gpu_core_allocated_ratio{cluster=~\"$cluster\", node=~\"$node\"}) / clamp_min(sum(hami_gpu_core_limit_ratio{cluster=~\"$cluster\", node=~\"$node\"}), 1)",
           "instant": true,
           "legendFormat": "__auto",
           "refId": "A"
@@ -424,7 +424,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum(hami_gpu_shared_count{node=~\"$node\"})",
+          "expr": "sum(hami_gpu_shared_count{cluster=~\"$cluster\", node=~\"$node\"})",
           "instant": true,
           "legendFormat": "Shared",
           "refId": "A"
@@ -506,8 +506,8 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "hami_host_gpu_memory_used_bytes{node=~\"$node\"}",
-          "legendFormat": "{{device_type}} idx{{device_index}} ({{device_uuid}})",
+          "expr": "hami_host_gpu_memory_used_bytes{cluster=~\"$cluster\", node=~\"$node\"}",
+          "legendFormat": "{{device_type}} idx{{device_index}} ({{device_uuid}}) {{cluster}}",
           "refId": "A"
         }
       ],
@@ -576,8 +576,8 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "hami_host_gpu_utilization_ratio{node=~\"$node\"}",
-          "legendFormat": "{{device_type}} idx{{device_index}} ({{device_uuid}})",
+          "expr": "hami_host_gpu_utilization_ratio{cluster=~\"$cluster\", node=~\"$node\"}",
+          "legendFormat": "{{device_type}} idx{{device_index}} ({{device_uuid}}) {{cluster}}",
           "refId": "A"
         }
       ],
@@ -664,8 +664,8 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "hami_gpu_memory_allocated_bytes{node=~\"$node\"}",
-          "legendFormat": "allocated {{node}} idx{{device_index}} ({{device_uuid}})",
+          "expr": "hami_gpu_memory_allocated_bytes{cluster=~\"$cluster\", node=~\"$node\"}",
+          "legendFormat": "allocated {{node}} idx{{device_index}} ({{device_uuid}}) {{cluster}}",
           "refId": "A"
         },
         {
@@ -674,8 +674,8 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "hami_host_gpu_memory_used_bytes{node=~\"$node\"}",
-          "legendFormat": "host used {{node}} idx{{device_index}} ({{device_uuid}})",
+          "expr": "hami_host_gpu_memory_used_bytes{cluster=~\"$cluster\", node=~\"$node\"}",
+          "legendFormat": "host used {{node}} idx{{device_index}} ({{device_uuid}}) {{cluster}}",
           "refId": "B"
         }
       ],
@@ -775,8 +775,8 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (node) (hami_gpu_memory_allocated_bytes{node=~\"$node\"})",
-          "legendFormat": "allocated {{node}}",
+          "expr": "sum by (cluster, node) (hami_gpu_memory_allocated_bytes{cluster=~\"$cluster\", node=~\"$node\"})",
+          "legendFormat": "allocated {{node}} {{cluster}}",
           "refId": "A"
         },
         {
@@ -785,8 +785,8 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (node) (hami_gpu_memory_limit_bytes{node=~\"$node\"})",
-          "legendFormat": "limit {{node}}",
+          "expr": "sum by (cluster, node) (hami_gpu_memory_limit_bytes{cluster=~\"$cluster\", node=~\"$node\"})",
+          "legendFormat": "limit {{node}} {{cluster}}",
           "refId": "B"
         }
       ],
@@ -855,9 +855,9 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "hami_node_gpu_memory_allocated_ratio{node=~\"$node\"}",
+          "expr": "hami_node_gpu_memory_allocated_ratio{cluster=~\"$cluster\", node=~\"$node\"}",
           "instant": true,
-          "legendFormat": "{{node}} idx{{device_index}}",
+          "legendFormat": "{{node}} idx{{device_index}} {{cluster}}",
           "range": false,
           "refId": "A"
         }
@@ -927,9 +927,9 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "hami_gpu_core_allocated_ratio{node=~\"$node\"}",
+          "expr": "hami_gpu_core_allocated_ratio{cluster=~\"$cluster\", node=~\"$node\"}",
           "instant": true,
-          "legendFormat": "{{node}} idx{{device_index}} ({{device_uuid}})",
+          "legendFormat": "{{node}} idx{{device_index}} ({{device_uuid}}) {{cluster}}",
           "range": false,
           "refId": "A"
         }
@@ -981,9 +981,9 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "hami_gpu_shared_count{node=~\"$node\"}",
+          "expr": "hami_gpu_shared_count{cluster=~\"$cluster\", node=~\"$node\"}",
           "instant": true,
-          "legendFormat": "{{node}} idx{{device_index}} ({{device_uuid}})",
+          "legendFormat": "{{node}} idx{{device_index}} ({{device_uuid}}) {{cluster}}",
           "range": false,
           "refId": "A"
         }
@@ -1067,7 +1067,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "hami_node_gpu_overview{node=~\"$node\"}",
+          "expr": "hami_node_gpu_overview{cluster=~\"$cluster\", node=~\"$node\"}",
           "format": "table",
           "instant": true,
           "legendFormat": "__auto",
@@ -1086,6 +1086,7 @@
             },
             "indexByName": {},
             "renameByName": {
+              "cluster": "Cluster",
               "node": "Node",
               "device_uuid": "GPU UUID",
               "device_index": "Index",
@@ -1177,7 +1178,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "hami_resource_quota_used{namespace=~\"$namespace\"}",
+          "expr": "hami_resource_quota_used{cluster=~\"$cluster\", namespace=~\"$namespace\"}",
           "format": "table",
           "instant": true,
           "legendFormat": "__auto",
@@ -1190,7 +1191,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "hami_resource_quota_limit{namespace=~\"$namespace\"}",
+          "expr": "hami_resource_quota_limit{cluster=~\"$cluster\", namespace=~\"$namespace\"}",
           "format": "table",
           "instant": true,
           "legendFormat": "__auto",
@@ -1203,7 +1204,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "100 * hami_resource_quota_used{namespace=~\"$namespace\"} / on (namespace, quota_name) clamp_min(hami_resource_quota_limit{namespace=~\"$namespace\"}, 1)",
+          "expr": "100 * hami_resource_quota_used{cluster=~\"$cluster\", namespace=~\"$namespace\"} / on (cluster, namespace, quota_name) clamp_min(hami_resource_quota_limit{cluster=~\"$cluster\", namespace=~\"$namespace\"}, 1)",
           "format": "table",
           "instant": true,
           "legendFormat": "__auto",
@@ -1217,7 +1218,7 @@
           "id": "filterFieldsByName",
           "options": {
             "include": {
-              "names": ["namespace", "quota_name", "Value #A", "Value #B", "Value #C"]
+              "names": ["cluster", "namespace", "quota_name", "Value #A", "Value #B", "Value #C"]
             }
           }
         },
@@ -1230,13 +1231,15 @@
           "options": {
             "excludeByName": {},
             "indexByName": {
-              "namespace": 0,
-              "quota_name": 1,
-              "Value #A": 2,
-              "Value #B": 3,
-              "Value #C": 4
+              "cluster": 0,
+              "namespace": 1,
+              "quota_name": 2,
+              "Value #A": 3,
+              "Value #B": 4,
+              "Value #C": 5
             },
             "renameByName": {
+              "cluster": "Cluster",
               "namespace": "Namespace",
               "quota_name": "Resource",
               "Value #A": "Used",
@@ -1341,8 +1344,8 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "hami_vgpu_memory_used_bytes{namespace=~\"$namespace\"}",
-          "legendFormat": "used {{namespace}}/{{pod}}/{{container}} v{{vdevice_index}}",
+          "expr": "hami_vgpu_memory_used_bytes{cluster=~\"$cluster\", namespace=~\"$namespace\"}",
+          "legendFormat": "used {{namespace}}/{{pod}}/{{container}} v{{vdevice_index}} {{cluster}}",
           "refId": "A"
         },
         {
@@ -1351,8 +1354,8 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "hami_vgpu_memory_limit_bytes{namespace=~\"$namespace\"}",
-          "legendFormat": "limit {{namespace}}/{{pod}}/{{container}} v{{vdevice_index}}",
+          "expr": "hami_vgpu_memory_limit_bytes{cluster=~\"$cluster\", namespace=~\"$namespace\"}",
+          "legendFormat": "limit {{namespace}}/{{pod}}/{{container}} v{{vdevice_index}} {{cluster}}",
           "refId": "B"
         }
       ],
@@ -1441,8 +1444,8 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (device_uuid, namespace, pod) (hami_container_device_utilization_ratio{namespace=~\"$namespace\"})",
-          "legendFormat": "used {{namespace}}/{{pod}} ({{device_uuid}})",
+          "expr": "sum by (cluster, device_uuid, namespace, pod) (hami_container_device_utilization_ratio{cluster=~\"$cluster\", namespace=~\"$namespace\"})",
+          "legendFormat": "used {{namespace}}/{{pod}} ({{device_uuid}}) {{cluster}}",
           "refId": "A"
         },
         {
@@ -1451,8 +1454,8 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (device_uuid, namespace, pod) (hami_vgpu_core_allocated_ratio{namespace=~\"$namespace\"})",
-          "legendFormat": "allocated {{namespace}}/{{pod}} ({{device_uuid}})",
+          "expr": "sum by (cluster, device_uuid, namespace, pod) (hami_vgpu_core_allocated_ratio{cluster=~\"$cluster\", namespace=~\"$namespace\"})",
+          "legendFormat": "allocated {{namespace}}/{{pod}} ({{device_uuid}}) {{cluster}}",
           "refId": "B"
         }
       ],
@@ -1521,8 +1524,8 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "hami_container_device_utilization_ratio{namespace=~\"$namespace\"}",
-          "legendFormat": "{{namespace}}/{{pod}}/{{container}} v{{vdevice_index}}",
+          "expr": "hami_container_device_utilization_ratio{cluster=~\"$cluster\", namespace=~\"$namespace\"}",
+          "legendFormat": "{{namespace}}/{{pod}}/{{container}} v{{vdevice_index}} {{cluster}}",
           "refId": "A"
         }
       ],
@@ -1591,9 +1594,9 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "100 * hami_vgpu_memory_used_bytes{namespace=~\"$namespace\"} / clamp_min(hami_vgpu_memory_limit_bytes{namespace=~\"$namespace\"}, 1)",
+          "expr": "100 * hami_vgpu_memory_used_bytes{cluster=~\"$cluster\", namespace=~\"$namespace\"} / clamp_min(hami_vgpu_memory_limit_bytes{cluster=~\"$cluster\", namespace=~\"$namespace\"}, 1)",
           "instant": true,
-          "legendFormat": "{{namespace}}/{{pod}}/{{container}} v{{vdevice_index}}",
+          "legendFormat": "{{namespace}}/{{pod}}/{{container}} v{{vdevice_index}} {{cluster}}",
           "range": false,
           "refId": "A"
         }
@@ -1688,7 +1691,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "topk(10, hami_vgpu_memory_used_bytes{namespace=~\"$namespace\"})",
+          "expr": "topk(10, hami_vgpu_memory_used_bytes{cluster=~\"$cluster\", namespace=~\"$namespace\"})",
           "format": "table",
           "instant": true,
           "legendFormat": "__auto",
@@ -1706,8 +1709,17 @@
               "device_uuid": false,
               "zone": true
             },
-            "indexByName": {},
+            "indexByName": {
+              "cluster": 0,
+              "namespace": 1,
+              "pod": 2,
+              "container": 3,
+              "Value": 4,
+              "vdevice_index": 5,
+              "device_uuid": 6
+            },
             "renameByName": {
+              "cluster": "Cluster",
               "container": "Container",
               "device_uuid": "GPU UUID",
               "namespace": "Namespace",
@@ -1782,7 +1794,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "label_join(hami_vgpu_memory_context_bytes{namespace=~\"$namespace\"}, \"container_device\", \"/\", \"namespace\", \"pod\", \"container\", \"vdevice_index\")",
+          "expr": "label_replace(label_join(hami_vgpu_memory_context_bytes{cluster=~\"$cluster\", namespace=~\"$namespace\"}, \"container_device\", \"/\", \"cluster\", \"namespace\", \"pod\", \"container\", \"vdevice_index\"), \"container_device\", \"$1\", \"container_device\", \"/(.*)\")",
           "format": "table",
           "instant": true,
           "legendFormat": "__auto",
@@ -1795,7 +1807,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "label_join(hami_vgpu_memory_buffer_bytes{namespace=~\"$namespace\"}, \"container_device\", \"/\", \"namespace\", \"pod\", \"container\", \"vdevice_index\")",
+          "expr": "label_replace(label_join(hami_vgpu_memory_buffer_bytes{cluster=~\"$cluster\", namespace=~\"$namespace\"}, \"container_device\", \"/\", \"cluster\", \"namespace\", \"pod\", \"container\", \"vdevice_index\"), \"container_device\", \"$1\", \"container_device\", \"/(.*)\")",
           "format": "table",
           "instant": true,
           "legendFormat": "__auto",
@@ -1890,7 +1902,7 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 12,
+        "w": 24,
         "x": 0,
         "y": 79
       },
@@ -1919,7 +1931,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "hami_container_last_kernel_elapsed_seconds{namespace=~\"$namespace\"}",
+          "expr": "hami_container_last_kernel_elapsed_seconds{cluster=~\"$cluster\", namespace=~\"$namespace\"}",
           "format": "table",
           "instant": true,
           "legendFormat": "__auto",
@@ -1932,7 +1944,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "hami_vgpu_memory_limit_bytes{namespace=~\"$namespace\"} and on (namespace, pod, container, vdevice_index) hami_container_last_kernel_elapsed_seconds{namespace=~\"$namespace\"}",
+          "expr": "hami_vgpu_memory_limit_bytes{cluster=~\"$cluster\", namespace=~\"$namespace\"} and on (cluster, namespace, pod, container, vdevice_index) hami_container_last_kernel_elapsed_seconds{cluster=~\"$cluster\", namespace=~\"$namespace\"}",
           "format": "table",
           "instant": true,
           "legendFormat": "__auto",
@@ -1946,7 +1958,15 @@
           "id": "filterFieldsByName",
           "options": {
             "include": {
-              "names": ["container", "namespace", "pod", "vdevice_index", "Value #A", "Value #B"]
+              "names": [
+                "cluster",
+                "container",
+                "namespace",
+                "pod",
+                "vdevice_index",
+                "Value #A",
+                "Value #B"
+              ]
             }
           }
         },
@@ -1959,14 +1979,16 @@
           "options": {
             "excludeByName": {},
             "indexByName": {
-              "namespace": 0,
-              "pod": 1,
-              "container": 2,
-              "vdevice_index": 3,
-              "Value #A": 4,
-              "Value #B": 5
+              "cluster": 0,
+              "namespace": 1,
+              "pod": 2,
+              "container": 3,
+              "vdevice_index": 4,
+              "Value #A": 5,
+              "Value #B": 6
             },
             "renameByName": {
+              "cluster": "Cluster",
               "namespace": "Namespace",
               "pod": "Pod",
               "container": "Container",
@@ -2049,7 +2071,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "hami_node_gpu_mig_instance_info{node=~\"$node\"} * on (mig_uuid) group_left(namespace, pod, container) hami_mig_device_info{namespace=~\"$namespace\"}",
+          "expr": "hami_node_gpu_mig_instance_info{cluster=~\"$cluster\", node=~\"$node\"} * on (mig_uuid) group_left(namespace, pod, container) hami_mig_device_info{cluster=~\"$cluster\", namespace=~\"$namespace\"}",
           "format": "table",
           "instant": true,
           "legendFormat": "__auto",
@@ -2064,6 +2086,7 @@
           "options": {
             "include": {
               "names": [
+                "cluster",
                 "container",
                 "mig_uuid",
                 "namespace",
@@ -2083,18 +2106,20 @@
           "options": {
             "excludeByName": {},
             "indexByName": {
-              "node": 0,
-              "device_index": 1,
-              "device_uuid": 2,
-              "profile": 3,
-              "placement_start": 4,
-              "placement_size": 5,
-              "namespace": 6,
-              "pod": 7,
-              "container": 8,
-              "mig_uuid": 9
+              "cluster": 0,
+              "node": 1,
+              "device_index": 2,
+              "device_uuid": 3,
+              "profile": 4,
+              "placement_start": 5,
+              "placement_size": 6,
+              "namespace": 7,
+              "pod": 8,
+              "container": 9,
+              "mig_uuid": 10
             },
             "renameByName": {
+              "cluster": "Cluster",
               "container": "Container",
               "device_index": "Index",
               "node": "Node",
@@ -2155,7 +2180,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "count by (profile) (hami_node_gpu_mig_instance_info{node=~\"$node\"} * on (mig_uuid) group_left (namespace) hami_mig_device_info{namespace=~\"$namespace\"})",
+          "expr": "count by (profile) (hami_node_gpu_mig_instance_info{cluster=~\"$cluster\", node=~\"$node\"} * on (mig_uuid) group_left (namespace) hami_mig_device_info{cluster=~\"$cluster\", namespace=~\"$namespace\"})",
           "instant": true,
           "legendFormat": "{{profile}}",
           "range": false,
@@ -2234,7 +2259,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum((DCGM_FI_DEV_XID_ERRORS > bool 0) and on (UUID) label_replace(hami_gpu_memory_limit_bytes{node=~\"$node\"}, \"UUID\", \"$1\", \"device_uuid\", \"(.*)\"))",
+          "expr": "sum((DCGM_FI_DEV_XID_ERRORS > bool 0) and on (UUID) label_replace(hami_gpu_memory_limit_bytes{cluster=~\"$cluster\", node=~\"$node\"}, \"UUID\", \"$1\", \"device_uuid\", \"(.*)\"))",
           "instant": true,
           "legendFormat": "GPUs with XID errors",
           "refId": "A"
@@ -2303,7 +2328,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "avg(DCGM_FI_DEV_GPU_TEMP and on (UUID) label_replace(hami_gpu_memory_limit_bytes{node=~\"$node\"}, \"UUID\", \"$1\", \"device_uuid\", \"(.*)\"))",
+          "expr": "avg(DCGM_FI_DEV_GPU_TEMP and on (UUID) label_replace(hami_gpu_memory_limit_bytes{cluster=~\"$cluster\", node=~\"$node\"}, \"UUID\", \"$1\", \"device_uuid\", \"(.*)\"))",
           "instant": true,
           "legendFormat": "Average temperature",
           "range": false,
@@ -2357,7 +2382,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum(DCGM_FI_DEV_POWER_USAGE and on (UUID) label_replace(hami_gpu_memory_limit_bytes{node=~\"$node\"}, \"UUID\", \"$1\", \"device_uuid\", \"(.*)\"))",
+          "expr": "sum(DCGM_FI_DEV_POWER_USAGE and on (UUID) label_replace(hami_gpu_memory_limit_bytes{cluster=~\"$cluster\", node=~\"$node\"}, \"UUID\", \"$1\", \"device_uuid\", \"(.*)\"))",
           "legendFormat": "Total power",
           "range": true,
           "refId": "A"
@@ -2428,7 +2453,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "DCGM_FI_DEV_GPU_TEMP and on (UUID) label_replace(hami_gpu_memory_limit_bytes{node=~\"$node\"}, \"UUID\", \"$1\", \"device_uuid\", \"(.*)\")",
+          "expr": "DCGM_FI_DEV_GPU_TEMP and on (UUID) label_replace(hami_gpu_memory_limit_bytes{cluster=~\"$cluster\", node=~\"$node\"}, \"UUID\", \"$1\", \"device_uuid\", \"(.*)\")",
           "legendFormat": "{{modelName}} gpu{{gpu}} ({{UUID}})",
           "refId": "A"
         }
@@ -2497,7 +2522,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "DCGM_FI_DEV_POWER_USAGE and on (UUID) label_replace(hami_gpu_memory_limit_bytes{node=~\"$node\"}, \"UUID\", \"$1\", \"device_uuid\", \"(.*)\")",
+          "expr": "DCGM_FI_DEV_POWER_USAGE and on (UUID) label_replace(hami_gpu_memory_limit_bytes{cluster=~\"$cluster\", node=~\"$node\"}, \"UUID\", \"$1\", \"device_uuid\", \"(.*)\")",
           "legendFormat": "{{modelName}} gpu{{gpu}} ({{UUID}})",
           "refId": "A"
         }
@@ -2566,7 +2591,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "(DCGM_FI_DEV_SM_CLOCK and on (UUID) label_replace(hami_gpu_memory_limit_bytes{node=~\"$node\"}, \"UUID\", \"$1\", \"device_uuid\", \"(.*)\")) * 1000000",
+          "expr": "(DCGM_FI_DEV_SM_CLOCK and on (UUID) label_replace(hami_gpu_memory_limit_bytes{cluster=~\"$cluster\", node=~\"$node\"}, \"UUID\", \"$1\", \"device_uuid\", \"(.*)\")) * 1000000",
           "legendFormat": "{{modelName}} gpu{{gpu}} ({{UUID}})",
           "refId": "A"
         }
@@ -2600,7 +2625,32 @@
           "type": "prometheus",
           "uid": "${datasource}"
         },
-        "definition": "label_values(hami_gpu_memory_limit_bytes, node)",
+        "definition": "label_values(hami_gpu_memory_limit_bytes, cluster)",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Cluster",
+        "multi": true,
+        "name": "cluster",
+        "options": [],
+        "query": {
+          "qryType": 1,
+          "query": "label_values(hami_gpu_memory_limit_bytes, cluster)",
+          "refId": "StandardVariableQuery"
+        },
+        "refresh": 2,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query",
+        "allValue": ".*"
+      },
+      {
+        "current": {},
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values(hami_gpu_memory_limit_bytes{cluster=~\"$cluster\"}, node)",
         "hide": 0,
         "includeAll": true,
         "label": "Node",
@@ -2609,7 +2659,7 @@
         "options": [],
         "query": {
           "qryType": 1,
-          "query": "label_values(hami_gpu_memory_limit_bytes, node)",
+          "query": "label_values(hami_gpu_memory_limit_bytes{cluster=~\"$cluster\"}, node)",
           "refId": "StandardVariableQuery"
         },
         "refresh": 2,
@@ -2624,7 +2674,7 @@
           "type": "prometheus",
           "uid": "${datasource}"
         },
-        "definition": "label_values({__name__=~\"hami_vgpu_memory_used_bytes|hami_mig_device_info|hami_resource_quota_used\"}, namespace)",
+        "definition": "label_values({__name__=~\"hami_vgpu_memory_used_bytes|hami_mig_device_info|hami_resource_quota_used\", cluster=~\"$cluster\"}, namespace)",
         "hide": 0,
         "includeAll": true,
         "label": "Namespace",
@@ -2633,7 +2683,7 @@
         "options": [],
         "query": {
           "qryType": 1,
-          "query": "label_values({__name__=~\"hami_vgpu_memory_used_bytes|hami_mig_device_info|hami_resource_quota_used\"}, namespace)",
+          "query": "label_values({__name__=~\"hami_vgpu_memory_used_bytes|hami_mig_device_info|hami_resource_quota_used\", cluster=~\"$cluster\"}, namespace)",
           "refId": "StandardVariableQuery"
         },
         "refresh": 2,
