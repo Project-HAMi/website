@@ -327,6 +327,7 @@ module.exports = {
       },
       items: [
         "userguide/configure",
+        "userguide/topology-aware-scheduling",
         "userguide/interactive-manifest-generator",
         {
           type: "category",

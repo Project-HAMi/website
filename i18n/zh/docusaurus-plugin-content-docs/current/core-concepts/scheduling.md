@@ -61,8 +61,13 @@ metadata:
 - **拓扑感知**（`topology-aware`）：卡与卡之间的连接有快有慢，可以用 `nvidia-smi topo -m` 查看。申请多张卡的 Pod，会分到彼此连接最好的一组卡。只申请一张卡的 Pod，会分到和其他卡连接最差的那张，把连接好的卡留给多卡任务。使用前要先在 device plugin 上开启拓扑打分，见 [GPU 拓扑感知调度](../developers/gpu-topology-scheduling.md)。
 - **互斥**（`mutex`）：只把当前没有其他容器使用的卡分给 Pod。
 
+## 跨节点拓扑
+
+`topology-aware` 在一台机器上选卡。HAMi 还可以把同一任务的 Pod 放在同一机架或 SuperPod 里。先给节点打上 `hami.io/rackid`、`hami.io/superpodid` 这类 label，再在需要的 Pod 上加拓扑注解。见[拓扑感知调度](../userguide/topology-aware-scheduling.md)。
+
 ## 了解更多
 
 - [调度策略](../userguide/nvidia-device/scheduling-policy.md)：带示例的使用说明
+- [拓扑感知调度](../userguide/topology-aware-scheduling.md)：跨节点放置
 - [分配到特定设备类型](../userguide/nvidia-device/specify-device-type-to-use.md)和[分配到特定设备](../userguide/nvidia-device/specify-device-uuid-to-use.md)
 - [调度策略设计](../developers/scheduling.md)：打分的计算方法

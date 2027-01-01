@@ -60,8 +60,13 @@ Besides binpack and spread, the card policy can pick cards in two other ways:
 - **Topology-aware** (`topology-aware`): links between cards differ in speed, as `nvidia-smi topo -m` shows. A Pod that asks for several cards gets the set with the best links between them. A Pod that asks for one card gets the card with the weakest links to the others, which keeps the well-linked cards for multi-card jobs. Turn on topology scoring in the device plugin first. See [GPU topology-aware scheduling](../developers/gpu-topology-scheduling.md).
 - **Mutex** (`mutex`): the Pod only gets cards that no other container is using.
 
+## Topology across nodes
+
+`topology-aware` picks cards on one node. HAMi can also keep the Pods of one job in the same rack or SuperPod. Label the nodes with keys such as `hami.io/rackid` and `hami.io/superpodid`, then set the topology annotations on the Pods that should use this. See [Topology-aware scheduling](../userguide/topology-aware-scheduling.md).
+
 ## Learn more
 
 - [Scheduling policies](../userguide/nvidia-device/scheduling-policy.md) with examples
+- [Topology-aware scheduling](../userguide/topology-aware-scheduling.md) across nodes
 - [Assign to certain device type](../userguide/nvidia-device/specify-device-type-to-use.md) and [Assign to certain device UUID](../userguide/nvidia-device/specify-device-uuid-to-use.md)
 - [Scheduler policy design](../developers/scheduling.md): how the scores are calculated
