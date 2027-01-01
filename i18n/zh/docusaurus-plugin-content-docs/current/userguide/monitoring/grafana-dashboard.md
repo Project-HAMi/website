@@ -117,6 +117,7 @@ JSON 使用数据源变量，不绑定固定的 Prometheus UID。导入后选择
 | 变量        | 说明                                                    |
 | ----------- | ------------------------------------------------------- |
 | Data source | Prometheus 数据源                                       |
+| Cluster     | 按 Prometheus 的 `cluster` label 筛选所有面板，支持多选 |
 | Node        | 筛选物理 GPU、调度和 MIG 面板，支持多选                 |
 | Namespace   | 筛选 vGPU 工作负载面板、资源配额表和 MIG 面板，支持多选 |
 
