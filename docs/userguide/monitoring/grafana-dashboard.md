@@ -118,6 +118,7 @@ The JSON uses a data source variable instead of a fixed Prometheus UID. Select t
 | Variable | Description |
 | --- | --- |
 | Data source | Prometheus data source |
+| Cluster | Filters all panels by the Prometheus `cluster` label; supports multiple values |
 | Node | Filters physical GPU, scheduler, and MIG panels; supports multiple values |
 | Namespace | Filters vGPU workload panels, the resource quota table, and the MIG panels; supports multiple values |
 
