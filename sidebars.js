@@ -68,7 +68,6 @@ const vendors = [
     vendorExamples("amd-device", [
       "default-use",
       "use-memory",
-      "use-memory-percentage",
       "allocate-core-and-memory",
       "specify-card-type-to-use",
       "specify-card-type-not-use",
